@@ -150,6 +150,17 @@ export function projectsHtml(items, variant = 'home') {
 }
 
 /* ---------- Reviews ---------- */
+// Average rating + star breakdown, calculated from the published reviews.
+export function ratingCardHtml(items) {
+  if (!items.length) return '';
+  const r = items.map((x) => Math.min(5, Math.max(1, Number(x.rating) || 5)));
+  const avg = (r.reduce((a, b) => a + b, 0) / r.length).toFixed(1);
+  const pct = (n) => Math.round((r.filter((x) => x === n).length / r.length) * 100);
+  return `
+            <div><div class="big-num">${avg}</div><div class="stars" style="font-size: 20px;">${'★'.repeat(Math.round(avg))}${'☆'.repeat(5 - Math.round(avg))}</div><span style="font-size: 13px; color: rgba(255,255,255,.6);">Average of ${r.length} review${r.length === 1 ? '' : 's'}</span></div>
+            <div class="bars">${[5, 4, 3, 2, 1].map((n) => `<div><span>${n}★</span><i style="--p: ${pct(n)}%"></i><span>${pct(n)}%</span></div>`).join('')}</div>`;
+}
+
 export function reviewsHtml(items) {
   if (!items.length) return '<p class="empty">Reviews coming soon.</p>';
   return items.map((r) => {
@@ -334,8 +345,15 @@ export const SERVICE_VISUALS = {
                 <div class="promo-row"><span class="promo-chip">🎙️ Bengali voiceover</span><span class="promo-chip">💬 Captions</span><span class="promo-chip">📱 9:16 Reel</span></div>
                 <div class="ad-meta"><span>⏱ Ready in 2–3 days</span><span class="ad-btn">Post now</span></div>
               </div>`,
+  aisearch: `
+              <div class="mock">
+                <div class="mock__title">Example search <span>AI</span></div>
+                <div class="ais-q">🔍 best website designer near Purulia</div>
+                <div class="ais-answer"><b>✨ AI answer</b><p>For a local business in Purulia, <strong>Your Business</strong> offers websites from ₹6,999 with WhatsApp booking and Google Maps setup…</p><span class="ais-src">Source: yourbusiness.in</span></div>
+                <div class="ais-map"><span class="ais-pin">📍</span><div><b>Your Business</b><small>Website designer · Purulia · Open now</small></div></div>
+              </div>`,
 };
-export const SERVICE_VISUAL_OPTIONS = [['none', 'No illustration'], ['funnel', 'Lead funnel'], ['chat', 'WhatsApp chat'], ['ad', 'Facebook / Instagram ad'], ['web', 'Website preview'], ['promo', 'Local promotion poster'], ['video', 'AI video preview']];
+export const SERVICE_VISUAL_OPTIONS = [['none', 'No illustration'], ['funnel', 'Lead funnel'], ['chat', 'WhatsApp chat'], ['ad', 'Facebook / Instagram ad'], ['web', 'Website preview'], ['promo', 'Local promotion poster'], ['video', 'AI video preview'], ['aisearch', 'Google + AI search example']];
 
 const TINTS = { lime: 'tint-0', butter: 'tint-1', white: 'tint-2', navy: 'tint-3' };
 export const serviceTint = (s) => TINTS[s.tone] || 'tint-0';

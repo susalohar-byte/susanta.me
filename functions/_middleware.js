@@ -1,6 +1,6 @@
 // Fills static pages with live content from /admin (D1) before they reach the visitor.
 import { getSettings, listRows } from './_lib/db.js';
-import { titleHtml, projectsHtml, reviewsHtml, postsHtml, plansHtml, faqsHtml, servicesHtml, homeVideosHtml, faqSchemaJson, markLang, isBengali } from './_lib/templates.js';
+import { titleHtml, projectsHtml, reviewsHtml, postsHtml, plansHtml, faqsHtml, servicesHtml, homeVideosHtml, ratingCardHtml, faqSchemaJson, markLang, isBengali } from './_lib/templates.js';
 import { SITE } from './_lib/layout.js';
 
 const SAFE_URL = /^(\/(?!\/)|https:\/\/)[^\s"'<>]*$/;
@@ -136,6 +136,28 @@ async function handle({ request, env, next }, url) {
       async element(el) {
         const rows = await list('faqs');
         if (rows) el.setInnerContent(faqSchemaJson(rows, el.getAttribute('data-cms-faq-schema')), { html: true });
+      },
+    })
+    // Review areas follow the live reviews in /admin: shown when any are published, hidden when none.
+    .on('[data-cms-section="reviews"]', {
+      async element(el) {
+        const rows = await list('reviews');
+        if (!rows) return;
+        if (rows.length) el.removeAttribute('hidden'); else el.setAttribute('hidden', '');
+      },
+    })
+    .on('[data-cms-rating]', {
+      async element(el) {
+        const rows = await list('reviews');
+        if (!rows) return;
+        if (rows.length) { el.setInnerContent(ratingCardHtml(rows), { html: true }); el.removeAttribute('hidden'); } else el.setAttribute('hidden', '');
+      },
+    })
+    .on('meta[name="robots"]', {
+      async element(el) {
+        if (url.pathname !== '/reviews') return;
+        const rows = await list('reviews');
+        if (rows && !rows.length) el.setAttribute('content', 'noindex, follow');
       },
     })
     .on('[data-cms-list]', {

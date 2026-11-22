@@ -15,14 +15,14 @@
     "facebook": "",
     "linkedin": "",
     "youtube": "",
-    "stat_1_value": "50+",
-    "stat_1_label": "Local businesses empowered",
-    "stat_2_value": "3.2x",
-    "stat_2_label": "Avg. enquiry growth in 30 days",
-    "stat_3_value": "7 days",
-    "stat_3_label": "From idea to live launch",
-    "stat_4_value": "99%",
-    "stat_4_label": "Client satisfaction",
+    "stat_1_value": "7 days",
+    "stat_1_label": "From idea to live launch",
+    "stat_2_value": "15 min",
+    "stat_2_label": "Usual WhatsApp reply time",
+    "stat_3_value": "3",
+    "stat_3_label": "Languages: Bengali, Hindi, English",
+    "stat_4_value": "50%",
+    "stat_4_label": "Pay the rest after you approve",
     "og_image": "/assets/images/og-cover.jpg"
   },
   "projects": [
@@ -107,7 +107,7 @@
       "quote": "Before working with Sushanta, we relied only on paper pamphlets. Within 2 weeks of launching our new website and WhatsApp lead flow, we got 86 enquiries and enrolled 45+ new students for our board exam batch. Best investment we made.",
       "rating": 5,
       "sort": 1,
-      "published": 1,
+      "published": 0,
       "created_at": "2026-10-31 03:42:59"
     },
     {
@@ -118,7 +118,7 @@
       "quote": "Patients love booking appointments on WhatsApp straight from our website. We no longer miss enquiries after clinic hours, and our reception finally has breathing room. Sushanta is responsive, polite and very professional.",
       "rating": 5,
       "sort": 2,
-      "published": 1,
+      "published": 0,
       "created_at": "2026-10-31 03:42:59"
     },
     {
@@ -129,7 +129,7 @@
       "quote": "Our tour package enquiries jumped 140% in the first month. The website looks premium, loads in a flash on mobile, and the auto-reply sends our itineraries in under a second.",
       "rating": 5,
       "sort": 3,
-      "published": 1,
+      "published": 0,
       "created_at": "2026-10-31 03:42:59"
     },
     {
@@ -140,7 +140,7 @@
       "quote": "Our clients love the luxury mobile feel of the website, and click-to-WhatsApp booking brings 140+ visits every month. The Instagram ads he set up keep our weekends full.",
       "rating": 5,
       "sort": 4,
-      "published": 1,
+      "published": 0,
       "created_at": "2026-10-31 03:42:59"
     },
     {
@@ -151,7 +151,7 @@
       "quote": "What impressed me most is the speed and honesty. No technical nonsense. Sushanta was always reachable on WhatsApp, made every revision immediately, and helped us get more Google reviews.",
       "rating": 5,
       "sort": 5,
-      "published": 1,
+      "published": 0,
       "created_at": "2026-10-31 03:42:59"
     },
     {
@@ -162,7 +162,7 @@
       "quote": "Admissions used to depend entirely on paper flyers. Sushanta created a local Meta ad and an admission landing page that filled our morning and afternoon batches for the new academic year.",
       "rating": 5,
       "sort": 6,
-      "published": 1,
+      "published": 0,
       "created_at": "2026-10-31 03:42:59"
     }
   ],
@@ -437,7 +437,7 @@
       "name": "Lead Generation",
       "tagline": "Stop waiting for walk-ins. Get enquiries every single day.",
       "summary": "New enquiries every day — from people who actually want to buy. Every lead tracked.",
-      "sticker": "+3.2x leads",
+      "sticker": "📈 Every lead tracked",
       "icon": "/assets/icons/lead-gen.svg",
       "tone": "lime",
       "tags": [
@@ -663,6 +663,48 @@
       "sort": 6,
       "published": 1,
       "seo_description": "AI Reels, ads and explainer videos with script, Bengali/Hindi/English voiceover, captions and music. From ₹800, ready in 1–2 days. Order on WhatsApp."
+    },
+    {
+      "slug": "seo-aeo-geo",
+      "name": "SEO, AEO & GEO",
+      "tagline": "Get found on Google — and recommended by ChatGPT, Gemini and Perplexity.",
+      "summary": "Show up when customers search on Google, Google Maps or ask AI assistants like ChatGPT and Gemini. Audits from ₹2,999.",
+      "sticker": "🤖 AI search ready",
+      "icon": "/assets/icons/ai-search.svg",
+      "tone": "navy",
+      "tags": [
+        "Google SEO",
+        "Google Maps",
+        "ChatGPT & Gemini",
+        "AI Overviews",
+        "Schema"
+      ],
+      "card_cta": "See search prices",
+      "intro": "More customers now find businesses by asking — on Google, in Google Maps, and in AI assistants like ChatGPT, Gemini, Perplexity and Google’s AI Overviews. SEO helps you rank in normal search results. AEO (Answer Engine Optimization) and GEO (Generative Engine Optimization) help AI tools understand your business and recommend it in their answers. I set up all three, so you get found wherever people look.",
+      "visual": "aisearch",
+      "image": "",
+      "note": "Found on Google + AI",
+      "features": [
+        "Full SEO and AI-search audit of your website",
+        "Google Business Profile setup and optimisation",
+        "Page titles, descriptions and headings that match what people search",
+        "Structured data (schema) so Google and AI understand your business",
+        "Clear question-and-answer content that AI assistants can quote",
+        "AI crawler access, llms.txt and Bing setup for ChatGPT and Copilot",
+        "Google Search Console setup and monthly progress report"
+      ],
+      "ideal_for": [
+        "Local businesses that want to appear in Google Maps and “near me” searches",
+        "Businesses customers might ask ChatGPT or Gemini about",
+        "Anyone with a website that gets few visitors from Google"
+      ],
+      "content": "## Pricing\n\n- **Search audit** — **₹2,999** one-time · ready in 3–4 days. A full check of your website, Google Business Profile and how AI assistants see your business, with a clear, prioritised fix list.\n- **SEO + AI search setup** — **₹7,999** one-time · ready in 7–10 days. Everything in the audit, and I do the fixes: titles and descriptions, schema, Google Business Profile, FAQ content for AI answers, AI crawler access, llms.txt, Search Console and Bing.\n- **Monthly growth** — **₹4,999/month** · optional. New search-friendly pages or answers every month, weekly Google Business Profile posts, local listings, and a monthly report of your Google rankings and AI mentions.\n\nOne-time work is paid 50% to start and 50% after delivery. The monthly plan can be stopped any time.\n\n## SEO, AEO and GEO — what’s the difference?\n\n- **SEO (Search Engine Optimization)** — helps your pages rank in Google’s normal results and in Google Maps.\n- **AEO (Answer Engine Optimization)** — makes your content easy to quote as a direct answer, in Google’s featured answers, AI Overviews and voice assistants.\n- **GEO (Generative Engine Optimization)** — helps AI assistants like ChatGPT, Gemini, Perplexity and Copilot find, trust and recommend your business when someone asks for a business like yours.\n\n## How it works\n\n1. **Audit** — I check your website, Google Business Profile and what Google and AI assistants currently say about your business.\n2. **Plan** — you get a short list of fixes, ordered by what will bring results fastest.\n3. **Fix** — I update your pages, schema, Google profile and AI access settings (on the setup plan).\n4. **Grow** — on the monthly plan, I keep adding useful content and listings and report progress every month.\n\n## Honest timelines\n\nSearch takes time. Google Business Profile changes often show results within weeks; website rankings and AI recommendations usually take 2–3 months to build. Nobody can guarantee a #1 position — anyone who promises that is not being honest — but a well-set-up business gets found far more often.",
+      "cta": "Get my search plan",
+      "show_on_home": 0,
+      "sort": 7,
+      "published": 1,
+      "seo_description": "SEO, AEO and GEO for Purulia and West Bengal businesses: rank on Google and Google Maps and get recommended by ChatGPT, Gemini and Perplexity. From ₹2,999.",
+      "videos": []
     }
   ]
 }

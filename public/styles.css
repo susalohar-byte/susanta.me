@@ -1197,6 +1197,17 @@ a.channel:hover { background: rgba(163, 230, 53, 0.1); border-color: rgba(163, 2
 @media (max-width: 1080px) { .price-cards { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 720px) { .price-cards { grid-template-columns: 1fr; gap: 12px; } .price-card { padding: 20px; } .area-list li { font-size: 14px; padding: 9px 14px; } }
 
+/* ---------- Google + AI search illustration ---------- */
+.ais-q { padding: 10px 14px; border-radius: 999px; background: var(--muted-surface); border: 1px solid var(--border); font-weight: 600; color: var(--card-foreground); margin-bottom: 12px; }
+.ais-answer { padding: 14px; border-radius: 14px; background: linear-gradient(135deg, #F0FDF4, #FFFFFF); border: 1px solid rgba(63, 98, 18, 0.2); margin-bottom: 12px; }
+.ais-answer b { display: block; font-size: 12.5px; color: var(--primary-dark); margin-bottom: 4px; }
+.ais-answer p { font-size: 13px; line-height: 1.5; color: var(--card-foreground); margin: 0 0 6px; }
+.ais-src { display: inline-block; font-size: 12px; font-weight: 700; color: var(--muted-foreground); padding: 2px 8px; border-radius: 999px; background: var(--muted-surface); }
+.ais-map { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); }
+.ais-pin { font-size: 20px; }
+.ais-map b { display: block; font-size: 13.5px; color: var(--card-foreground); }
+.ais-map small { font-size: 12px; color: var(--muted-foreground); }
+
 /* ---------- Mobile polish (phones 320–720px) ---------- */
 @media (max-width: 720px) {
   .ph__title { font-size: clamp(32px, 10vw, 44px); max-width: none; }
@@ -1224,3 +1235,4 @@ a.channel:hover { background: rgba(163, 230, 53, 0.1); border-color: rgba(163, 2
   .steps, .posts--row, .price-strip { margin: 0 -14px; padding-left: 14px; padding-right: 14px; }
   .ph-tabs { margin-left: -14px; margin-right: -14px; padding-left: 14px; padding-right: 14px; }
 }
+

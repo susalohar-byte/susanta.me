@@ -1140,7 +1140,7 @@ function reviewForm(r) {
    Services
    ========================================================================= */
 const SERVICE_TONES = [['white', 'White'], ['lime', 'Lime green'], ['navy', 'Dark navy'], ['butter', 'Soft yellow']];
-const SERVICE_VISUALS = [['none', 'No illustration'], ['funnel', 'Lead funnel'], ['chat', 'WhatsApp chat'], ['ad', 'Facebook / Instagram ad'], ['web', 'Website preview'], ['promo', 'Local promotion poster'], ['video', 'AI video preview']];
+const SERVICE_VISUALS = [['none', 'No illustration'], ['funnel', 'Lead funnel'], ['chat', 'WhatsApp chat'], ['ad', 'Facebook / Instagram ad'], ['web', 'Website preview'], ['promo', 'Local promotion poster'], ['video', 'AI video preview'], ['aisearch', 'Google + AI search example']];
 
 function viewServices(main) {
   crudPage(main, {

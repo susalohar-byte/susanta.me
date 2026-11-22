@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { page, head, header, form, TAIL, waIcon, waLink, SITE } from '../functions/_lib/layout.js';
-import { esc, slugify, titleHtml, projectsHtml, reviewsHtml, postsHtml, plansHtml, faqsHtml, faqSchemaJson, servicesHtml, homeVideosHtml } from '../functions/_lib/templates.js';
+import { esc, slugify, titleHtml, projectsHtml, reviewsHtml, postsHtml, plansHtml, faqsHtml, faqSchemaJson, servicesHtml, homeVideosHtml, ratingCardHtml } from '../functions/_lib/templates.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const C = JSON.parse(readFileSync(join(root, 'scripts/content.json'), 'utf8'));
@@ -46,8 +46,7 @@ const toast = (title, sub) => `<div class="toast"><div class="toast__icon">${waI
 const PLANS = () => C.plans.filter((p) => p.published);
 const proof = `
             <div class="hero__proof">
-              <div class="avatars">${[1, 2, 3, 4].map((n) => `<img src="/assets/images/gen_avatar_${n}.png" alt="" width="40" height="40">`).join('')}</div>
-              <div class="hero__proof-text"><span class="stars">★★★★★</span><strong>Trusted by 50+ local businesses</strong></div>
+              <div class="hero__proof-text"><strong>📍 Based in Manbazar, Purulia</strong>Talk in Bengali, Hindi or English · replies in about 15 minutes</div>
             </div>`;
 const list = (kind, html, variant = '', cls = '', limit) =>
   `<div class="${cls}" data-cms-list="${kind}"${variant ? ` data-variant="${variant}"` : ''}${limit ? ` data-limit="${limit}"` : ''}>${html}</div>`;
@@ -75,8 +74,8 @@ function home() {
           ${stamp('FREE CONSULTATION • FREE CONSULTATION • ', 'hero__stamp')}
         </div>
         <div class="hero__side" aria-hidden="true">
-          <div class="float float--2 hide-sm hero__float-a">${toast('New lead! 🎉', 'Priya · Salt Lake · wants a quote')}</div>
-          <div class="float float--3 hide-sm hero__float-b" style="--r: 3deg;"><span class="chip"><span class="dot"></span>3.2x more enquiries</span></div>
+          <div class="float float--2 hide-sm hero__float-a">${toast('Live in 7 days', 'Website + WhatsApp setup')}</div>
+          <div class="float float--3 hide-sm hero__float-b" style="--r: 3deg;"><span class="chip"><span class="dot"></span>AI videos from ₹800</span></div>
         </div>
       </div>
       <div class="hero__scroll" aria-hidden="true"></div>
@@ -98,7 +97,7 @@ function home() {
         </div>
         ${list('services', servicesHtml(published(C.services), 'home'), 'home', 'svc4__grid')}
       </div>
-      <div class="container"><p class="svc4__extra reveal">Also: <a href="/services/web-dev">Websites &amp; Apps</a> · <a href="/services/meta-ads">Meta Ads</a> · <a href="/services#seo">Local SEO &amp; Google Maps</a> · <a href="/services#speed">Speed Optimization</a> · <a href="/services#support">Ongoing Support</a></p></div>
+      <div class="container"><p class="svc4__extra reveal">Also: <a href="/services/web-dev">Websites &amp; Apps</a> · <a href="/services/meta-ads">Meta Ads</a> · <a href="/services/seo-aeo-geo">SEO, AEO &amp; GEO</a> · <a href="/services#speed">Speed Optimization</a> · <a href="/services#support">Ongoing Support</a></p></div>
     </section>
 
     <section class="section section--flush-top"><div class="container">${stats()}</div></section>
@@ -161,7 +160,7 @@ function home() {
       </div>
     </section>
 
-    <section class="section" id="testimonials">
+    <section class="section" id="testimonials" data-cms-section="reviews"${reviews.length ? '' : ' hidden'}>
       <div class="container">${secHead({ eyebrow: 'Client love', title: `What local owners ${mark('say')}`, extra: '<a href="/reviews" class="btn btn--ghost btn--sm">All reviews <span class="arr">&rarr;</span></a>' })}</div>
       <div class="reviews-marquee">
         ${list('reviews', reviewsHtml(reviews) + reviewsHtml(reviews).replaceAll('class="review reveal"', 'class="review" aria-hidden="true"'), 'marquee', 'reviews-marquee__track')}
@@ -223,7 +222,7 @@ function services() {
     <section class="section section--soft">
       <div class="container">${secHead({ eyebrow: 'Add-ons', title: `Extras that multiply ${mark('results')}`, center: true })}
         <div class="cards-3">
-          ${[['seo', '📍', 'Local SEO & Google Maps', 'Google Business Profile setup and optimisation so you show up in the top 3 when people nearby search.'],
+          ${[['seo', '📍', 'Local SEO & Google Maps', 'Google Business Profile setup and optimisation so you show up when people nearby search. Part of <a href="/services/seo-aeo-geo">SEO, AEO &amp; GEO</a>.'],
             ['speed', '⚡', 'Speed Optimization', 'Already have a site? We make it load under 2 seconds on mobile so you stop losing visitors.'],
             ['support', '🛠️', 'Ongoing Maintenance', 'Price changes, festive offers, new photos — just text on WhatsApp. Hosting, backups and security handled.']]
             .map(([id, e, t, d]) => `<div class="card reveal" id="${id}"><div class="icon-tile">${e}</div><h3>${esc(t)}</h3><p>${d}</p></div>`).join('')}
@@ -246,7 +245,7 @@ ${ctaBand('Not sure which service you need?', "Tell me about your business in a 
       title: 'Digital Marketing Services in Purulia | Sushanta Digital',
       description: 'Lead generation, WhatsApp automation, Facebook & Instagram ads, websites and AI videos for shops, clinics and coaching centres in Purulia and West Bengal.',
       crumb: [['Services', '/services']],
-      schema: [{ '@type': 'OfferCatalog', name: 'Sushanta Digital Services', itemListElement: ['Lead Generation', 'WhatsApp Automation', 'Local Business Promotion', 'Meta Ads Management', 'Website & App Development', 'Local SEO & Google Business Profile', 'Website Maintenance']
+      schema: [{ '@type': 'OfferCatalog', name: 'Sushanta Digital Services', itemListElement: ['Lead Generation', 'WhatsApp Automation', 'Local Business Promotion', 'Meta Ads Management', 'Website & App Development', 'SEO, AEO & GEO (Google and AI search)', 'Local SEO & Google Business Profile', 'Website Maintenance']
         .map((n) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: n, provider: { '@id': `${SITE}/#business` }, areaServed: 'IN' } })) }],
     },
     body,
@@ -262,11 +261,11 @@ function work() {
       <div class="container">
         ${crumbs('Work')}
         <div class="ph__row">
-          <h1 class="ph__title">Real businesses. ${mark('Real results.')} ${sticker('Real clients ✓', 'stk--lime stk--inline')}</h1>
+          <h1 class="ph__title">Real businesses. ${mark('Real results.')} ${sticker('Live projects ✓', 'stk--lime stk--inline')}</h1>
           <div class="ph-stats reveal">
-            <div><strong data-count>50+</strong><span>Businesses served</span></div>
-            <div><strong data-count>3.2x</strong><span>Avg. enquiry growth</span></div>
+            <div><strong data-count>3</strong><span>Live projects</span></div>
             <div><strong data-count>7</strong><span>Days to launch</span></div>
+            <div><strong data-count>15</strong><span>Min reply time</span></div>
           </div>
         </div>
         <p class="ph__lead">Education platforms, exam preparation and AI tools — see the real projects I’ve built. Tap any image to see a preview.</p>
@@ -390,7 +389,7 @@ function about() {
           <h1 class="ph__title">Your digital partner. ${mark('No fluff.')}</h1>
           <p class="ph__lead">I’m Sushanta Lohar, a growth strategist from Manbazar, Purulia. I help local business owners get more customers online with simple systems, honest advice and direct 1-on-1 support.</p>
           <div class="ph-stats" style="margin-top: 34px;">
-            <div><strong data-count>50+</strong><span>Projects shipped</span></div>
+            <div><strong data-count>3</strong><span>Languages I work in</span></div>
             <div><strong data-count>7</strong><span>Days avg. launch</span></div>
             <div><strong data-count>15</strong><span>Min reply time</span></div>
           </div>
@@ -519,13 +518,10 @@ function reviewsPage() {
         ${crumbs('Reviews')}
         <div class="ph__row">
           <div>
-            <h1 class="ph__title">Loved by ${mark('local businesses')}</h1>
-            <p class="ph__lead">Doctors, coaching directors, salon owners, travel agents and shopkeepers share what changed after working with Sushanta Digital.</p>
+            <h1 class="ph__title">What clients ${mark('say')}</h1>
+            <p class="ph__lead">Real reviews from businesses that worked with Sushanta Digital on websites, WhatsApp automation, Meta ads and AI videos.</p>
           </div>
-          <div class="rating-card reveal">
-            <div><div class="big-num">4.9</div><div class="stars" style="font-size: 20px;">★★★★★</div><span style="font-size: 13px; color: rgba(255,255,255,.6);">Average rating</span></div>
-            <div class="bars">${[['5★', 92], ['4★', 6], ['3★', 2], ['2★', 0], ['1★', 0]].map(([l, p]) => `<div><span>${l}</span><i style="--p: ${p}%"></i><span>${p}%</span></div>`).join('')}</div>
-          </div>
+          <div class="rating-card reveal" data-cms-rating${published(C.reviews).length ? '' : ' hidden'}>${ratingCardHtml(published(C.reviews))}</div>
         </div>
       </div>
     </section>
@@ -541,7 +537,7 @@ ${ctaBand('Want a review like this about your business?', "Start with a free 15-
     path: '/reviews',
     head: {
       title: 'Client Reviews & Testimonials | Sushanta Digital',
-      description: 'Read reviews from coaching centres, clinics, salons, travel agencies and shops in West Bengal who grew their enquiries with Sushanta Digital.',
+      description: 'Reviews from businesses that worked with Sushanta Digital, Manbazar, Purulia, on websites, WhatsApp automation, Meta ads and AI videos.',
       crumb: [['Reviews', '/reviews']],
     },
     body,

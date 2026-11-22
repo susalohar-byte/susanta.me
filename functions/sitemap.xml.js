@@ -7,8 +7,10 @@ const PAGES = [['/', '1.0'], ['/services', '0.9'], ['/pricing', '0.9'], ['/work'
 export async function onRequestGet({ env }) {
   const posts = env.DB ? await listRows(env, 'posts', { publishedOnly: true }).catch(() => []) : [];
   const services = env.DB ? await listRows(env, 'services', { publishedOnly: true }).catch(() => []) : [];
+  const reviews = env.DB ? await listRows(env, 'reviews', { publishedOnly: true }).catch(() => [{}]) : [{}];
   const urls = [
-    ...PAGES.map(([p, pr]) => `<url><loc>${SITE}${p}</loc></url>`),
+    // /reviews is listed only once real reviews are published in /admin.
+    ...PAGES.filter(([p]) => p !== '/reviews' || reviews.length).map(([p]) => `<url><loc>${SITE}${p}</loc></url>`),
     ...services.map((s) => `<url><loc>${SITE}/services/${s.slug}</loc><lastmod>${String(s.updated_at || '').slice(0, 10)}</lastmod></url>`),
     ...posts.map((p) => `<url><loc>${SITE}/blog/${p.slug}</loc><lastmod>${(p.updated_at || p.published_at).slice(0, 10)}</lastmod></url>`),
   ];
