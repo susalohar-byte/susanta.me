@@ -846,19 +846,22 @@ function guide() {
       // Hero cover stack: front card swipes away to the back on click, tap, swipe or every few seconds.
       var stack=w.querySelector('.vg-stack');
       if(stack){
-        var cards=[].slice.call(stack.querySelectorAll('.vg-card')), busy=false, timer=null;
+        var cards=[].slice.call(stack.querySelectorAll('.vg-card')), busy=false, timer=null, pend=null;
         var still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
         function front(){return cards.filter(function(c){return c.dataset.pos==='0'})[0];}
         function next(dir){
           if(busy) return; busy=true;
           var f=front(); f.classList.add(dir>0?'is-out-r':'is-out-l');
-          setTimeout(function(){
+          pend=setTimeout(function(){pend=null;
             cards.forEach(function(c){c.dataset.pos=String((+c.dataset.pos+2)%3);});
             f.classList.remove('is-out-l','is-out-r');
             setTimeout(function(){busy=false;},420);
           }, still?0:340);
         }
-        function bring(l){var tries=0;while(front().dataset.cover!==l&&tries++<3){cards.forEach(function(c){c.dataset.pos=String((+c.dataset.pos+2)%3);});}}
+        function bring(l){
+          // Finish any swipe in progress first, so the chosen edition really ends up in front.
+          if(pend){clearTimeout(pend);pend=null;var f=front();f.classList.remove('is-out-l','is-out-r');cards.forEach(function(c){c.dataset.pos=String((+c.dataset.pos+2)%3);});busy=false;}
+          var tries=0;while(front().dataset.cover!==l&&tries++<3){cards.forEach(function(c){c.dataset.pos=String((+c.dataset.pos+2)%3);});}}
         function auto(){clearInterval(timer);if(!still) timer=setInterval(function(){if(!document.hidden) next(-1);},4200);}
         var x0=null, moved=false;
         stack.addEventListener('pointerdown',function(e){x0=e.clientX;moved=false;});
@@ -970,7 +973,7 @@ function guide() {
       ogType: 'product',
       schema: [{ '@type': 'Book', '@id': `${SITE}/claude-video-creation#guide`, name: 'Make Viral Videos with Claude: Claude Video Creation Guide', bookFormat: 'https://schema.org/EBook', inLanguage: ['en', 'bn', 'hi'], numberOfPages: 59,
         description: 'Step-by-step guide to editing videos and making animated, stickman and AI videos with Claude, plus an Instagram Reels growth system.',
-        image: `${SITE}/assets/guide/cover-en.jpg`, url: `${SITE}/claude-video-creation`, author: { '@id': `${SITE}/#sushanta` }, publisher: { '@id': `${SITE}/#business` },
+        image: `${SITE}/assets/guide/cover2-en.jpg`, url: `${SITE}/claude-video-creation`, author: { '@id': `${SITE}/#sushanta` }, publisher: { '@id': `${SITE}/#business` },
         offers: { '@type': 'Offer', price: '499', priceCurrency: 'INR', availability: 'https://schema.org/InStock', url: `${SITE}/claude-video-creation#buy` } }],
     },
     body,
