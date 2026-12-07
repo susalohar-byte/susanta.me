@@ -19,7 +19,7 @@ function finish(response, path) {
   const type = res.headers.get('content-type') || '';
   if (res.ok && path.startsWith('/assets/')) res.headers.set('Cache-Control', 'public, max-age=604800, stale-while-revalidate=86400');
   if (path.startsWith('/guide/') || path.startsWith('/api/guide/')) res.headers.set('X-Robots-Tag', 'noindex, nofollow');
-  else if (res.ok && /^\/(styles\.css|script\.js|site\.webmanifest)$/.test(path)) res.headers.set('Cache-Control', 'public, max-age=600, stale-while-revalidate=86400');
+  else if (res.ok && /^\/(styles\.css|script\.js|site\.webmanifest)$/.test(path)) res.headers.set('Cache-Control', 'public, max-age=600, stale-while-revalidate=3600');
   if (type.includes('text/html')) res.headers.delete('Access-Control-Allow-Origin');
   return res;
 }

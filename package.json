@@ -4,7 +4,7 @@
   "private": true,
   "description": "Sushanta Digital website + admin panel on Cloudflare Pages (D1 + R2)",
   "scripts": {
-    "build": "node scripts/build.mjs",
+    "build": "node scripts/asset-version.mjs && node scripts/build.mjs",
     "dev": "npm run build && wrangler pages dev",
     "db:migrate:local": "wrangler d1 migrations apply susanta-me-db --local",
     "db:migrate:remote": "wrangler d1 migrations apply susanta-me-db --remote",

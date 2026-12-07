@@ -1,6 +1,7 @@
 // Page shell shared by scripts/build.mjs (static pages) and functions/blog/[slug].js.
 // Elements marked data-cms-* are filled with live values from /admin by functions/_middleware.js.
 import { esc, markLang } from './templates.js';
+import { ASSET_V } from './asset-version.js';
 
 export const SITE = 'https://susanta.me';
 export const WA_NUMBER = '919547771118';
@@ -94,7 +95,7 @@ export function head({ path, canonical, title, description, crumb, schema = [], 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">${preload ? `\n  <link rel="preload" as="image" href="${preload}" data-cms-preload>` : ''}
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/styles.css?v=${ASSET_V}">
   <script>document.documentElement.classList.add('js');</script>
   <script type="application/ld+json">
 ${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }, null, 1).replace(/</g, '\\u003c')}
@@ -231,7 +232,7 @@ export const MODAL = `
 `;
 
 export const TAIL = `
-  <script src="/script.js" defer></script>
+  <script src="/script.js?v=${ASSET_V}" defer></script>
 </body>
 </html>
 `;

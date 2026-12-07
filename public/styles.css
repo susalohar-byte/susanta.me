@@ -1474,6 +1474,6 @@ body.vg-bar-on .wa-float { bottom: 84px; }
   .vg-trust__ico { width: 22px; height: 22px; }
 }
 /* Video Guide cover stack: middle card in focus, back cards blurred */
-.vg-card[data-pos="1"], .vg-card[data-pos="2"] { filter: blur(3px) brightness(.55) saturate(.85); }
+.vg-card[data-pos="1"], .vg-card[data-pos="2"] { filter: brightness(.42) saturate(.85); box-shadow: 0 30px 60px rgba(0,0,0,.75), 0 0 0 1px rgba(0,0,0,.4); }
 .vg-card[data-pos="0"] { filter: none; box-shadow: 0 34px 70px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.1), 0 0 60px -10px rgba(163,230,53,.25); }
-@media (max-width: 640px) { .vg-card[data-pos="1"], .vg-card[data-pos="2"] { filter: blur(2px) brightness(.55) saturate(.85); } }
+
