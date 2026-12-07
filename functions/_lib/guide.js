@@ -38,17 +38,15 @@ export async function hmacHex(secret, data) {
   return [...sig].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-// Mark an order paid (idempotent) and return its access token.
+// Mark an order paid (idempotent). Returns { token, id, fresh } — fresh is true only for the call that unlocked it.
 export async function markPaid(env, orderId, paymentId) {
   const row = await env.DB.prepare('SELECT id, status, token FROM guide_orders WHERE order_id = ?').bind(orderId).first();
-  if (!row) return null;
-  if (row.status === 'revoked') return null;
-  if (row.status === 'paid' && row.token) return row.token;
-  const token = newToken();
-  await env.DB.prepare("UPDATE guide_orders SET status = 'paid', payment_id = ?, token = ?, paid_at = datetime('now') WHERE id = ? AND status = 'created'")
-    .bind(paymentId || null, token, row.id).run();
+  if (!row || row.status === 'revoked') return null;
+  if (row.status === 'paid' && row.token) return { token: row.token, id: row.id, fresh: false };
+  const r = await env.DB.prepare("UPDATE guide_orders SET status = 'paid', payment_id = ?, token = ?, paid_at = datetime('now') WHERE id = ? AND status = 'created'")
+    .bind(paymentId || null, newToken(), row.id).run();
   const after = await env.DB.prepare('SELECT token FROM guide_orders WHERE id = ?').bind(row.id).first();
-  return after?.token || null;
+  return after?.token ? { token: after.token, id: row.id, fresh: !!r.meta?.changes } : null;
 }
 
 export async function hashIp(request, salt) {

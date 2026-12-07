@@ -8,6 +8,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { prepareReaderHtml } from '../functions/_lib/guide-content.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = join(root, 'private/guide/src');
@@ -19,13 +20,7 @@ mkdirSync(out, { recursive: true });
 const LANGS = ['en', 'bn', 'hi'];
 const files = [];
 for (const l of LANGS) {
-  let html = readFileSync(join(src, `read-${l}.html`), 'utf8');
-  html = html
-    .replace(/https?:\/\/[a-z0-9.-]+\/claude-video-editing-guide-[a-z0-9]+\/read-(en|bn|hi)\.html/g, '/guide/read?lang=$1')
-    .replace(/value="read-(en|bn|hi)\.html"/g, 'value="/guide/read?lang=$1"')
-    .replace(/href="pdf\/Make-Viral-Videos-with-Claude-(EN|BN|HI)\.pdf"/g, (m, L) => `href="/guide/pdf/${L.toLowerCase()}"`)
-    .replace(/url\("fonts\//g, 'url("/assets/guide/fonts/');
-  if (!html.includes('name="robots"')) html = html.replace('<head>', '<head>\n<meta name="robots" content="noindex, nofollow">');
+  const html = prepareReaderHtml(readFileSync(join(src, `read-${l}.html`), 'utf8'));
   const leftovers = html.match(/yoursite\.com|read-(en|bn|hi)\.html|"pdf\//g);
   if (leftovers) console.warn(`read-${l}.html still has old links:`, [...new Set(leftovers)]);
   const f = join(out, `read-${l}.html`);
@@ -36,6 +31,7 @@ for (const l of LANGS) {
   files.push([`guide:pdf-${l}`, pdf]);
 }
 for (const [key, path] of files) {
-  execFileSync('npx', ['wrangler', 'kv', 'key', 'put', key, '--path', path, '--binding', 'MEDIA_KV', where], { cwd: root, stdio: ['ignore', 'ignore', 'inherit'] });
+  const meta = JSON.stringify({ size: readFileSync(path).byteLength, uploaded: new Date().toISOString(), name: path.split('/').pop() });
+  execFileSync('npx', ['wrangler', 'kv', 'key', 'put', key, '--path', path, '--binding', 'MEDIA_KV', '--metadata', meta, where], { cwd: root, stdio: ['ignore', 'ignore', 'inherit'] });
   console.log(`Uploaded ${key}`);
 }

@@ -575,3 +575,11 @@ button.media-item:focus-visible { box-shadow: var(--focus); }
 .form-section { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 26px 0 12px; padding-top: 18px; border-top: 1px solid var(--border); }
 .form-section:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 textarea.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; line-height: 1.6; }
+
+/* Guide buyers → Guide content */
+.gc-box { border: 1px solid var(--border, #E2E8F0); border-radius: 16px; padding: 14px 18px; margin: 12px 0 18px; background: #fff; }
+.gc-box > summary { cursor: pointer; }
+.gc-rows { display: grid; gap: 8px; margin-top: 10px; }
+.gc-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 12px; border-radius: 12px; background: #F8FAFC; }
+.gc-row p { margin: 2px 0 0; }
+.gc-actions { display: flex; gap: 8px; }

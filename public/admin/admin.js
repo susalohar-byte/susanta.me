@@ -632,7 +632,8 @@ function updateLeadBadge(n) {
 }
 
 function fmtDateTime(v) {
-  const d = new Date(`${String(v).replace(' ', 'T')}Z`);
+  const raw = String(v);
+  const d = new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(raw) ? raw : `${raw.replace(' ', 'T')}Z`);
   if (Number.isNaN(d.getTime())) return String(v || '');
   return d.toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 }
@@ -768,8 +769,9 @@ function viewGuide(main) {
     try {
       const d = await api('/guide');
       items = d.items || [];
-      summary.textContent = `${d.paid} buyer${d.paid === 1 ? '' : 's'} with access · ₹${Number(d.revenue || 0).toLocaleString('en-IN')} total`;
-      body.replaceChildren(summary, h('div', { class: 'toolbar' }, tabs), listHolder);
+      const ch = d.channels || {};
+      summary.textContent = `${d.paid} buyer${d.paid === 1 ? '' : 's'} with access · ₹${Number(d.revenue || 0).toLocaleString('en-IN')} total · Auto-send: WhatsApp ${ch.whatsapp ? 'on' : 'off'}, email ${ch.email ? 'on' : 'off'}`;
+      body.replaceChildren(summary, contentPanel(), h('div', { class: 'toolbar' }, tabs), listHolder);
       render();
     } catch (err) {
       fail(err);
@@ -777,6 +779,42 @@ function viewGuide(main) {
     }
   }
 
+
+  // Guide content: the locked page (HTML) and PDFs that buyers get. Upload or replace them here.
+  function contentPanel() {
+    const rows = h('div', { class: 'gc-rows' }, loadingState('Loading guide files…'));
+    const box = h('details', { class: 'gc-box' },
+      h('summary', null, h('b', null, 'Guide content'), h('span', { class: 'lead-sub' }, ' · the locked page and PDFs buyers get. Click to upload or replace.')),
+      h('p', { class: 'lead-sub' }, 'Upload the content page as one self-contained .html file per language (images built in), and the PDFs. Missing Bangla or Hindi pages fall back to English. Only buyers, and you while logged in, can open these.'),
+      rows);
+    const fmtSize = (n) => (n ? (n > 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`) : '');
+    async function loadRows() {
+      try {
+        const { items } = await api('/guide/content');
+        rows.replaceChildren(...items.map((it) => {
+          const input = h('input', { type: 'file', accept: it.kind === 'pdf' ? 'application/pdf,.pdf' : 'text/html,.html,.htm', hidden: true });
+          const up = h('button', { type: 'button', class: 'btn btn-sm btn-primary' }, it.uploaded ? 'Replace' : 'Upload');
+          up.addEventListener('click', () => input.click());
+          input.addEventListener('change', async () => {
+            const f = input.files[0]; if (!f) return;
+            setBusy(up, true, 'Uploading…');
+            try {
+              const fd = new FormData(); fd.append('slot', it.slot); fd.append('file', f);
+              await api('/guide/content', { method: 'POST', form: fd });
+              toast(`${it.label} uploaded ✓`); loadRows();
+            } catch (err) { fail(err); setBusy(up, false); }
+            input.value = '';
+          });
+          const lang = it.slot.slice(-2);
+          const view = it.uploaded ? h('a', { class: 'btn btn-sm', href: it.kind === 'pdf' ? `/guide/pdf/${lang}` : `/guide/read?lang=${lang}`, target: '_blank', rel: 'noopener' }, it.kind === 'pdf' ? 'Download' : 'Preview') : null;
+          const status = it.uploaded ? `Uploaded${it.updated ? ' ' + fmtDateTime(it.updated) : ''}${it.size ? ' · ' + fmtSize(it.size) : ''}${it.name ? ' · ' + it.name : ''}` : 'Not uploaded yet';
+          return h('div', { class: 'gc-row' }, h('div', null, h('b', null, it.label), h('p', { class: 'lead-sub' }, status)), h('div', { class: 'gc-actions' }, view, up, input));
+        }));
+      } catch (err) { rows.replaceChildren(stateBox('!', 'Couldn’t load guide files', err.message)); }
+    }
+    box.addEventListener('toggle', () => { if (box.open && !box.dataset.loaded) { box.dataset.loaded = '1'; loadRows(); } });
+    return box;
+  }
   function render() {
     const cnt = (k) => (k === 'all' ? items.length : items.filter((x) => x.status === k).length);
     tabs.replaceChildren(...[['paid', 'Has access'], ['created', 'Unfinished'], ['revoked', 'Removed'], ['all', 'All']].map(([k, label]) => h('button', {
@@ -794,10 +832,15 @@ function viewGuide(main) {
   const waFor = (phone) => { const d = String(phone || '').replace(/\D/g, ''); return d.length === 10 ? `91${d}` : d; };
   const linkMsg = (o) => `Hi ${o.name}, thanks for buying "Make Viral Videos with Claude"! Open your guide here (read online + download the English, Bangla and Hindi PDFs): ${o.access_url}\nKeep this link private, it unlocks the guide on any phone or laptop.`;
 
+  const sentMsg = (sent) => {
+    if (!sent) return '';
+    const ok = [sent.whatsapp && 'WhatsApp', sent.email && 'email'].filter(Boolean);
+    return ok.length ? ` · Sent on ${ok.join(' and ')}` : (sent.errors && sent.errors.length ? ' · Auto-send failed, use the buttons' : '');
+  };
   async function act(o, body, okMsg) {
     try {
-      const { item } = await api(`/guide/${o.id}`, { method: 'PUT', body });
-      Object.assign(o, item); render(); toast(okMsg);
+      const { item, sent } = await api(`/guide/${o.id}`, { method: 'PUT', body });
+      Object.assign(o, item); render(); toast(okMsg + sentMsg(sent), sent && sent.errors && sent.errors.length && !sent.email && !sent.whatsapp ? 'error' : 'ok');
     } catch (err) { fail(err); }
   }
 
@@ -805,9 +848,11 @@ function viewGuide(main) {
     const [label, cls] = GUIDE_STATUS[o.status] || [o.status, ''];
     const contact = [o.phone, o.email].filter(Boolean).join(' · ');
     const meta = [o.source === 'manual' ? 'Unlocked by you' : 'Paid on website', o.payment_id, o.amount ? `₹${(o.amount / 100).toLocaleString('en-IN')}` : 'Free'].filter(Boolean).join(' · ');
+    const delivery = o.status === 'paid' ? [o.whatsapp_sent_at ? `WhatsApp sent ${fmtDateTime(o.whatsapp_sent_at)}` : 'WhatsApp not sent', o.email_sent_at ? `email sent ${fmtDateTime(o.email_sent_at)}` : 'email not sent'].join(' · ') : '';
     const actions = [];
     if (o.status === 'paid' && o.access_url) {
       actions.push(h('button', { type: 'button', class: 'btn btn-sm', onclick: async () => toast((await copyText(o.access_url)) ? 'Link copied ✓' : 'Couldn’t copy') }, 'Copy access link'));
+      actions.push(h('button', { type: 'button', class: 'btn btn-sm', onclick: (e) => { setBusy(e.currentTarget, true, 'Sending…'); act(o, { action: 'resend' }, 'Done'); } }, 'Auto-send link again'));
       if (waFor(o.phone)) actions.push(h('a', { class: 'btn btn-primary btn-sm', href: `https://wa.me/${waFor(o.phone)}?text=${encodeURIComponent(linkMsg(o))}`, target: '_blank', rel: 'noopener' }, 'Send link on WhatsApp'));
       actions.push(h('button', { type: 'button', class: 'btn btn-sm btn-danger', onclick: async () => {
         if (await confirmDialog(`Remove ${o.name}'s access? Their link stops working. You can give access back later (with a new link).`, { okText: 'Remove access' })) act(o, { action: 'revoke' }, 'Access removed');
@@ -833,6 +878,8 @@ function viewGuide(main) {
             h('h3', null, o.name || '(no name)', h('span', { class: `badge ${cls}` }, label)),
             h('p', { class: 'lead-sub' }, `${fmtDateTime(o.paid_at || o.created_at)}${contact ? ` · ${contact}` : ''}`))),
         h('p', { class: 'lead-meta' }, meta),
+        delivery ? h('p', { class: 'lead-meta' }, delivery) : null,
+        o.delivery_error ? h('p', { class: 'lead-meta', style: 'color:#B91C1C' }, `Last send problem: ${o.delivery_error}`) : null,
         note),
       h('div', { class: 'lead-actions' }, ...actions));
   }
@@ -846,7 +893,7 @@ function viewGuide(main) {
     const save = h('button', { type: 'button', class: 'btn btn-primary' }, 'Unlock guide');
     const cancel = h('button', { type: 'button', class: 'btn' }, 'Cancel');
     const m = openModal({ title: 'Unlock the guide for a buyer', body: h('div', null,
-      h('p', { class: 'lead-sub', style: 'margin-top:0' }, 'Use this when someone paid you directly (UPI, cash). You get a private link to send them.'),
+      h('p', { class: 'lead-sub', style: 'margin-top:0' }, 'Use this when someone paid you directly (UPI, cash). Their private link is sent automatically on WhatsApp and email when auto-send is on, and you can also send it yourself.'),
       field('Name', name), h('div', { class: 'grid-2' }, field('WhatsApp number', phone), field('Email (optional)', email)),
       h('div', { class: 'grid-2' }, field('Amount received (₹)', amount), field('Note (optional)', note))), foot: [cancel, save] });
     cancel.addEventListener('click', () => m.close());
@@ -854,9 +901,9 @@ function viewGuide(main) {
       if (!name.value.trim()) { name.focus(); return toast('Enter the buyer’s name', 'error'); }
       setBusy(save, true, 'Unlocking…');
       try {
-        const { item } = await api('/guide', { method: 'POST', body: { name: name.value, phone: phone.value, email: email.value, amount: amount.value, note: note.value } });
+        const { item, sent } = await api('/guide', { method: 'POST', body: { name: name.value, phone: phone.value, email: email.value, amount: amount.value, note: note.value } });
         items.unshift(item); filter = 'paid'; m.close(); render();
-        toast('Unlocked ✓ Now send them their link');
+        toast(sent && (sent.email || sent.whatsapp) ? `Unlocked ✓${sentMsg(sent)}` : 'Unlocked ✓ Now send them their link');
       } catch (err) { fail(err); setBusy(save, false); }
     });
     setTimeout(() => name.focus(), 40);

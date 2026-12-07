@@ -851,16 +851,22 @@ function guide() {
         fill:{en:'Please enter your name, a valid email and your WhatsApp number.',bn:'নাম, সঠিক ইমেইল আর WhatsApp নম্বর দিন।',hi:'कृपया नाम, सही ईमेल और WhatsApp नंबर डालें।'},
         off:{en:'Online payment isn’t switched on yet. Please use “Pay by UPI on WhatsApp” below.',bn:'অনলাইন পেমেন্ট এখনও চালু হয়নি। নিচের “WhatsApp-এ UPI” অপশনটা ব্যবহার করুন।',hi:'ऑनलाइन भुगतान अभी चालू नहीं है। नीचे “WhatsApp पर UPI” विकल्प इस्तेमाल करें।'},
         net:{en:'Couldn’t connect. Check your internet and try again.',bn:'কানেক্ট হচ্ছে না। ইন্টারনেট দেখে আবার চেষ্টা করুন।',hi:'कनेक्ट नहीं हो पाया। इंटरनेट देखकर फिर कोशिश करें।'},
-        verify:{en:'Checking your payment…',bn:'পেমেন্ট যাচাই হচ্ছে…',hi:'भुगतान जाँचा जा रहा है…'}
+        verify:{en:'Checking your payment…',bn:'পেমেন্ট যাচাই হচ্ছে…',hi:'भुगतान जाँचा जा रहा है…'},
+        both:{en:'📲 This link is also on its way to your WhatsApp and email.',bn:'📲 এই লিংকটা আপনার WhatsApp আর ইমেইলেও চলে যাচ্ছে।',hi:'📲 यह लिंक आपके WhatsApp और ईमेल पर भी आ रहा है।'},
+        mail:{en:'📧 This link is also on its way to your email.',bn:'📧 এই লিংকটা আপনার ইমেইলেও চলে যাচ্ছে।',hi:'📧 यह लिंक आपके ईमेल पर भी आ रहा है।'},
+        wa:{en:'📲 This link is also on its way to your WhatsApp.',bn:'📲 এই লিংকটা আপনার WhatsApp-এও চলে যাচ্ছে।',hi:'📲 यह लिंक आपके WhatsApp पर भी आ रहा है।'}
       };
       function t(k){return (MSG[k]||{})[lang()]||MSG[k].en}
       function owned(){w.querySelector('.vg-owned').hidden=false;w.querySelector('.vg-pay').hidden=true;w.querySelector('.vg-alt').hidden=true;
-        w.querySelectorAll('.vg-hero__cta').forEach(function(a){a.href='/guide/read'});}
+        w.querySelectorAll('.vg-hero__cta').forEach(function(a){a.href='/guide/read'});w.querySelectorAll('.vg-signin').forEach(function(a){a.hidden=true});}
       fetch('/api/guide/me',{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(d){if(d&&d.access){owned();w.querySelector('.vg-locked').hidden=true;}}).catch(function(){});
 
       function err(form,msg){var e=form.querySelector('.vg-pay__err');e.textContent=msg||'';e.hidden=!msg;}
       function done(d){w.querySelector('.vg-pay').hidden=true;w.querySelector('.vg-alt').hidden=true;var box=w.querySelector('.vg-done');box.hidden=false;
-        box.querySelector('.vg-done__link').value=d.access_url;box.scrollIntoView({block:'center'});}
+        box.querySelector('.vg-done__link').value=d.access_url;
+        var s=d.sent||{}, k=s.email&&s.whatsapp?'both':s.email?'mail':s.whatsapp?'wa':'';
+        if(k){var p=document.createElement('p');p.className='vg-owned__msg vg-done__sent';p.textContent=t(k);box.insertBefore(p,box.querySelector('.btn'));}
+        sync&&sync(); box.scrollIntoView({block:'center'});}
       function post(url,data){return fetch(url,{method:'POST',headers:{'content-type':'application/json'},credentials:'same-origin',body:JSON.stringify(data)})
         .then(function(r){return r.json().catch(function(){return {}}).then(function(j){j._status=r.status;return j})});}
       function loadRzp(){return new Promise(function(ok,no){if(window.Razorpay)return ok();var s=document.createElement('script');s.src='https://checkout.razorpay.com/v1/checkout.js';s.onload=ok;s.onerror=no;document.head.appendChild(s);});}
@@ -868,7 +874,7 @@ function guide() {
       var pay=w.querySelector('.vg-pay'), btn=pay.querySelector('.vg-pay__btn');
       pay.addEventListener('submit',function(e){
         e.preventDefault(); err(pay,'');
-        var f=Object.fromEntries(new FormData(pay));
+        var f=Object.fromEntries(new FormData(pay)); f.lang=lang();
         if(!f.name.trim()||!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.trim())||f.phone.replace(/\D/g,'').length<10) return err(pay,t('fill'));
         btn.disabled=true; err(pay,t('busy'));
         Promise.all([post('/api/guide/order',f),loadRzp().catch(function(){})]).then(function(r){
@@ -879,32 +885,66 @@ function guide() {
           var rzp=new Razorpay({key:o.key,amount:o.amount,currency:o.currency,order_id:o.order_id,name:'Sushanta Digital',description:o.product,
             prefill:{name:o.name,email:o.email,contact:o.phone},theme:{color:'#A3E635'},
             modal:{ondismiss:function(){btn.disabled=false;}},
-            handler:function(res){err(pay,t('verify'));post('/api/guide/verify',res).then(function(d){btn.disabled=false;if(d.ok)done(d);else err(pay,d.error||t('net'));}).catch(function(){btn.disabled=false;err(pay,t('net'))});}});
+            handler:function(res){err(pay,t('verify'));post('/api/guide/verify',res).then(function(d){btn.disabled=false;if(d.ok){done(d);setTimeout(function(){location.href=d.read_url+'?welcome=1&lang='+lang();},1500);}else err(pay,d.error||t('net'));}).catch(function(){btn.disabled=false;err(pay,t('net'))});}});
           rzp.on('payment.failed',function(x){btn.disabled=false;err(pay,(x&&x.error&&x.error.description)||t('net'));});
           rzp.open();
         }).catch(function(){btn.disabled=false;err(pay,t('net'));});
       });
 
-      var rest=w.querySelector('.vg-restore__form');
-      rest.addEventListener('submit',function(e){
-        e.preventDefault(); err(rest,'');
-        post('/api/guide/restore',Object.fromEntries(new FormData(rest))).then(function(d){if(d.ok)location.href=d.read_url;else err(rest,d.error||t('net'));}).catch(function(){err(rest,t('net'))});
+      // Mobile buy bar: shows after the hero, hides while the price box is on screen or once the guide is unlocked.
+      var bar=w.querySelector('.vg-bar'), hero=w.querySelector('.vg-hero'), buyBox=document.getElementById('buy'), past=false, atBuy=false;
+      function sync(){var show=past&&!atBuy&&w.querySelector('.vg-owned').hidden&&w.querySelector('.vg-done').hidden;bar.hidden=!show;document.body.classList.toggle('vg-bar-on',show);}
+      if(bar&&'IntersectionObserver' in window){
+        new IntersectionObserver(function(e){past=!e[0].isIntersecting;sync();}).observe(hero);
+        new IntersectionObserver(function(e){atBuy=e[0].isIntersecting;sync();},{rootMargin:'0px 0px -20% 0px'}).observe(buyBox);
+      }
+
+      // "Already bought?" sign-in: email or mobile -> one-time code -> guide opens on this device.
+      var det=w.querySelector('.vg-restore'), login=w.querySelector('.vg-login'), codeF=w.querySelector('.vg-code'), key='';
+      var LM={sentE:{en:'We sent a 6-digit code to your email ',bn:'আপনার ইমেইলে ৬ সংখ্যার কোড পাঠানো হয়েছে ',hi:'आपके ईमेल पर 6 अंकों का कोड भेजा गया '},
+        sentW:{en:'We sent a 6-digit code on WhatsApp to ',bn:'WhatsApp-এ ৬ সংখ্যার কোড পাঠানো হয়েছে ',hi:'WhatsApp पर 6 अंकों का कोड भेजा गया '},
+        id:{en:'Enter the email or mobile number you used when paying.',bn:'যে ইমেইল বা মোবাইল নম্বর দিয়ে পেমেন্ট করেছেন সেটা দিন।',hi:'जिस ईमेल या मोबाइल नंबर से भुगतान किया, वह डालें।'},
+        sending:{en:'Sending…',bn:'পাঠানো হচ্ছে…',hi:'भेजा जा रहा है…'}};
+      function lt(k){return LM[k][lang()]||LM[k].en}
+      function openLogin(){if(!det||!w.querySelector('.vg-owned').hidden)return;det.open=true;setTimeout(function(){det.scrollIntoView({block:'center'});login.querySelector('input').focus({preventScroll:true});},60);}
+      if(q.get('locked')||location.hash==='#open') openLogin();
+      w.querySelectorAll('a[href="#open"]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();openLogin();});});
+      login.addEventListener('submit',function(e){
+        e.preventDefault(); err(login,'');
+        var id=login.querySelector('[name=id]').value.trim();
+        if(!(id.indexOf('@')>0||id.replace(/\D/g,'').length>=10)) return err(login,lt('id'));
+        var btnS=login.querySelector('button'); btnS.disabled=true; err(login,lt('sending'));
+        post('/api/guide/login/start',{id:id,lang:lang()}).then(function(d){
+          btnS.disabled=false;
+          if(!d.ok) return err(login,d.error||t('net'));
+          err(login,''); key=d.key; login.hidden=true; codeF.hidden=false;
+          codeF.querySelector('.vg-code__sent').textContent=(d.channel==='email'?lt('sentE'):lt('sentW'))+d.sentTo;
+          codeF.querySelector('input').value=''; codeF.querySelector('input').focus();
+        }).catch(function(){btnS.disabled=false;err(login,t('net'))});
       });
+      codeF.addEventListener('submit',function(e){
+        e.preventDefault(); err(codeF,'');
+        post('/api/guide/login/verify',{key:key,code:codeF.querySelector('input').value}).then(function(d){
+          if(d.ok) location.href=d.read_url; else err(codeF,d.error||t('net'));
+        }).catch(function(){err(codeF,t('net'))});
+      });
+      codeF.querySelector('input').addEventListener('input',function(e){if(e.target.value.replace(/\D/g,'').length===6) codeF.requestSubmit();});
+      codeF.querySelector('.vg-code__back').addEventListener('click',function(){codeF.hidden=true;login.hidden=false;err(codeF,'');login.querySelector('input').focus();});
     })();
     </script>
 `;
   return page({
-    path: '/claude-video-editing',
+    path: '/claude-video-creation',
     head: {
-      title: 'Claude Video Editing Guide (English, Bangla, Hindi)',
-      description: 'Learn Claude video editing step by step: cut, caption and reframe videos, make animated and stickman Reels, and create AI video. Guide + 68 prompts, ₹499.',
-      crumb: [['Video Guide', '/claude-video-editing']],
+      title: 'Claude Video Creation Guide (English, Bangla, Hindi)',
+      description: 'Create videos with Claude step by step: animated and stickman Reels, AI video clips and edited footage. Guide + 68 copy-ready prompts in 3 languages, ₹499.',
+      crumb: [['Video Guide', '/claude-video-creation']],
       image: '/assets/images/og-guide.jpg',
       ogType: 'product',
-      schema: [{ '@type': 'Book', '@id': `${SITE}/claude-video-editing#guide`, name: 'Make Viral Videos with Claude: Claude Video Editing Guide', bookFormat: 'https://schema.org/EBook', inLanguage: ['en', 'bn', 'hi'], numberOfPages: 59,
+      schema: [{ '@type': 'Book', '@id': `${SITE}/claude-video-creation#guide`, name: 'Make Viral Videos with Claude: Claude Video Creation Guide', bookFormat: 'https://schema.org/EBook', inLanguage: ['en', 'bn', 'hi'], numberOfPages: 59,
         description: 'Step-by-step guide to editing videos and making animated, stickman and AI videos with Claude, plus an Instagram Reels growth system.',
-        image: `${SITE}/assets/guide/cover-en.jpg`, url: `${SITE}/claude-video-editing`, author: { '@id': `${SITE}/#sushanta` }, publisher: { '@id': `${SITE}/#business` },
-        offers: { '@type': 'Offer', price: '499', priceCurrency: 'INR', availability: 'https://schema.org/InStock', url: `${SITE}/claude-video-editing#buy` } }],
+        image: `${SITE}/assets/guide/cover-en.jpg`, url: `${SITE}/claude-video-creation`, author: { '@id': `${SITE}/#sushanta` }, publisher: { '@id': `${SITE}/#business` },
+        offers: { '@type': 'Offer', price: '499', priceCurrency: 'INR', availability: 'https://schema.org/InStock', url: `${SITE}/claude-video-creation#buy` } }],
     },
     body,
     contact: false,
@@ -912,6 +952,6 @@ function guide() {
 }
 
 const pages = { 'index.html': home(), 'services.html': services(), 'work.html': work(), 'pricing.html': pricing(), 'about.html': about(),
-  'process.html': processPage(), 'reviews.html': reviewsPage(), 'faq.html': faq(), 'blog.html': blog(), 'contact.html': contact(), 'privacy-policy.html': privacy(), 'terms.html': terms(), 'digital-marketing-purulia.html': purulia(), 'claude-video-editing.html': guide(), '404.html': notFound() };
+  'process.html': processPage(), 'reviews.html': reviewsPage(), 'faq.html': faq(), 'blog.html': blog(), 'contact.html': contact(), 'privacy-policy.html': privacy(), 'terms.html': terms(), 'digital-marketing-purulia.html': purulia(), 'claude-video-creation.html': guide(), '404.html': notFound() };
 for (const [file, html] of Object.entries(pages)) out(file, html);
 console.log(`Built ${Object.keys(pages).length} pages`);

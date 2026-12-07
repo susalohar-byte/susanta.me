@@ -29,6 +29,8 @@ export async function onRequest(context) {
   // One URL per page: /services/x/ and /services/x.html (same for blog) redirect to /services/x.
   const dup = url.pathname.match(/^\/(services|blog)\/([a-z0-9-]+)(?:\/|\.html)$/);
   if (dup) return Response.redirect(`${url.origin}/${dup[1]}/${dup[2]}${url.search}`, 301);
+  // The Video Guide moved from /claude-video-editing to /claude-video-creation.
+  if (/^\/claude-video-editing(?:\/|\.html)?$/.test(url.pathname)) return Response.redirect(`${url.origin}/claude-video-creation${url.search}`, 301);
   if (url.pathname === '/favicon.ico') return Response.redirect(`${url.origin}/assets/images/favicon-32.png`, 301);
   return finish(await handle(context, url), url.pathname);
 }

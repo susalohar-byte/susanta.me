@@ -1,15 +1,16 @@
 // /admin → Guide buyers: list orders, and unlock the guide by hand (e.g. someone paid by UPI on WhatsApp).
 import { json, error, readJson } from '../../../_lib/http.js';
 import { GUIDE, clean, newToken, accessUrl } from '../../../_lib/guide.js';
+import { deliverAccess, channels } from '../../../_lib/deliver.js';
 
-const COLS = 'id, order_id, payment_id, name, email, phone, amount, status, source, token, note, created_at, paid_at';
+const COLS = 'id, order_id, payment_id, name, email, phone, amount, status, source, token, note, created_at, paid_at, lang, email_sent_at, whatsapp_sent_at, delivery_error';
 const withLink = (origin) => (r) => ({ ...r, access_url: r.token && r.status === 'paid' ? accessUrl(origin, r.token) : '', token: undefined });
 
 export async function onRequestGet({ env, request }) {
   const origin = new URL(request.url).origin;
   const { results } = await env.DB.prepare(`SELECT ${COLS} FROM guide_orders ORDER BY COALESCE(paid_at, created_at) DESC, id DESC LIMIT 2000`).all();
   const paid = results.filter((r) => r.status === 'paid');
-  return json({ items: results.map(withLink(origin)), paid: paid.length, revenue: paid.reduce((s, r) => s + (r.amount || 0), 0) / 100 });
+  return json({ items: results.map(withLink(origin)), paid: paid.length, revenue: paid.reduce((s, r) => s + (r.amount || 0), 0) / 100, channels: channels(env) });
 }
 
 export async function onRequestPost({ env, request }) {
@@ -23,6 +24,8 @@ export async function onRequestPost({ env, request }) {
   const token = newToken();
   const r = await env.DB.prepare("INSERT INTO guide_orders (name, phone, email, note, amount, status, source, token, paid_at) VALUES (?, ?, ?, ?, ?, 'paid', 'manual', ?, datetime('now'))")
     .bind(name, phone, email, note, amount, token).run();
+  const origin = new URL(request.url).origin;
+  const sent = b.send === false ? null : await deliverAccess(env, r.meta.last_row_id, origin);
   const item = await env.DB.prepare(`SELECT ${COLS} FROM guide_orders WHERE id = ?`).bind(r.meta.last_row_id).first();
-  return json({ item: withLink(new URL(request.url).origin)(item) }, 201);
+  return json({ item: withLink(origin)(item), sent }, 201);
 }

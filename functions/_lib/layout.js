@@ -13,7 +13,7 @@ export const waIcon = (size = 20, fill = 'currentColor') =>
 export const waLink = (text) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
 
 export const NAV = [
-  ['/', 'Home'], ['/services', 'Services'], ['/work', 'Work'], ['/pricing', 'Pricing'], ['/claude-video-editing', 'Video Guide'], ['/blog', 'Blog'],
+  ['/', 'Home'], ['/services', 'Services'], ['/work', 'Work'], ['/pricing', 'Pricing'], ['/claude-video-creation', 'Video Guide'], ['/blog', 'Blog'],
 ];
 
 export const BUSINESS = {

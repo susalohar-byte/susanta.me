@@ -12,6 +12,7 @@ export async function onRequestPost({ request, env }) {
   const name = clean(body.name, 120);
   const email = clean(body.email, 160).toLowerCase();
   const phone = clean(body.phone, 30);
+  const lang = ['en', 'bn', 'hi'].includes(body.lang) ? body.lang : 'en';
   if (!name || !validEmail(email) || phone.replace(/\D/g, '').length < 10) return error('Please enter your name, a valid email and your WhatsApp number.');
 
   const ipHash = await hashIp(request, env.SESSION_SECRET || 'guide');
@@ -27,7 +28,7 @@ export async function onRequestPost({ request, env }) {
   const order = await res.json().catch(() => ({}));
   if (!res.ok || !order.id) return error('Payment could not be started. Please try again or use WhatsApp.', 502);
 
-  await env.DB.prepare('INSERT INTO guide_orders (order_id, name, email, phone, amount, ip_hash) VALUES (?, ?, ?, ?, ?, ?)')
-    .bind(order.id, name, email, phone, amount, ipHash).run();
+  await env.DB.prepare('INSERT INTO guide_orders (order_id, name, email, phone, amount, ip_hash, lang) VALUES (?, ?, ?, ?, ?, ?, ?)')
+    .bind(order.id, name, email, phone, amount, ipHash, lang).run();
   return json({ key: env.RAZORPAY_KEY_ID, order_id: order.id, amount, currency: GUIDE.currency, name, email, phone, product: GUIDE.name });
 }

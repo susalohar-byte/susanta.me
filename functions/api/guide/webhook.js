@@ -2,8 +2,9 @@
 // Razorpay Dashboard → Webhooks → URL https://susanta.me/api/guide/webhook, secret = RAZORPAY_WEBHOOK_SECRET.
 import { json, error, safeEqual } from '../../_lib/http.js';
 import { hmacHex, markPaid } from '../../_lib/guide.js';
+import { deliverAccess } from '../../_lib/deliver.js';
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, waitUntil }) {
   if (!env.DB || !env.RAZORPAY_WEBHOOK_SECRET) return error('Not available', 503);
   const raw = await request.text();
   const sig = request.headers.get('x-razorpay-signature') || '';
@@ -11,6 +12,9 @@ export async function onRequestPost({ request, env }) {
   let evt; try { evt = JSON.parse(raw); } catch { return error('Bad payload'); }
   const pay = evt?.payload?.payment?.entity;
   const orderId = pay?.order_id || evt?.payload?.order?.entity?.id;
-  if ((evt.event === 'order.paid' || evt.event === 'payment.captured') && orderId) await markPaid(env, orderId, pay?.id);
+  if ((evt.event === 'order.paid' || evt.event === 'payment.captured') && orderId) {
+    const paid = await markPaid(env, orderId, pay?.id);
+    if (paid?.fresh) waitUntil(deliverAccess(env, paid.id, new URL(request.url).origin));
+  }
   return json({ ok: true });
 }
