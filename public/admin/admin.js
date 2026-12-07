@@ -770,10 +770,22 @@ const GUIDE_STATUS = { paid: ['Has access', 'badge-live'], created: ['Checkout n
 
 function viewGuide(main) {
   const addBtn = h('button', { type: 'button', class: 'btn btn-primary' }, '+ Unlock for a buyer');
-  const { body } = page(main, 'Guide buyers', 'People who bought the Claude video editing guide. Paid on the website = unlocked automatically. Paid you by UPI on WhatsApp? Unlock it here and send them their link.', addBtn);
+  const { body } = page(main, 'Guide buyers', 'The access list for the Video Guide. Everyone who pays with the Razorpay button is added here automatically with their WhatsApp number. Anyone on this list can open the guide by entering that number on the Guide page. Paid you by UPI? Add them with “Unlock for a buyer”.', addBtn);
   let items = [];
   let filter = 'paid';
   const summary = h('p', { class: 'lead-sub' });
+  let query = '';
+  const search = h('input', { type: 'search', placeholder: 'Search number, name or email…', 'aria-label': 'Search buyers' });
+  search.addEventListener('input', () => { query = search.value.trim().toLowerCase(); render(); });
+  const codeToggle = h('input', { type: 'checkbox' });
+  const codeRow = h('label', { class: 'gc-toggle' }, codeToggle, h('span', null, h('b', null, 'Require a one-time code'), ' — when on, entering the number also sends a 6-digit code to the buyer’s WhatsApp or email (needs the WhatsApp/Resend keys). When off, the number alone opens the guide.'));
+  codeToggle.addEventListener('change', async () => {
+    codeToggle.disabled = true;
+    try { await api('/settings', { method: 'PUT', body: { settings: { guide_require_code: codeToggle.checked ? '1' : '' } } }); toast(codeToggle.checked ? 'Code now required ✓' : 'Number alone opens the guide ✓'); }
+    catch (err) { codeToggle.checked = !codeToggle.checked; fail(err); }
+    finally { codeToggle.disabled = false; }
+  });
+  api('/settings').then((d) => { codeToggle.checked = (d.settings || {}).guide_require_code === '1'; }).catch(() => {});
   const tabs = h('div', { class: 'seg', role: 'tablist', 'aria-label': 'Filter buyers' });
   const listHolder = h('div');
   addBtn.addEventListener('click', () => grantDialog());
@@ -784,8 +796,8 @@ function viewGuide(main) {
       const d = await api('/guide');
       items = d.items || [];
       const ch = d.channels || {};
-      summary.textContent = `${d.paid} buyer${d.paid === 1 ? '' : 's'} with access · ₹${Number(d.revenue || 0).toLocaleString('en-IN')} total · Auto-send: WhatsApp ${ch.whatsapp ? 'on' : 'off'}, email ${ch.email ? 'on' : 'off'}`;
-      body.replaceChildren(summary, contentPanel(), h('div', { class: 'toolbar' }, tabs), listHolder);
+      summary.textContent = `${d.paid} number${d.paid === 1 ? '' : 's'} on the access list · ₹${Number(d.revenue || 0).toLocaleString('en-IN')} total · Auto-send: WhatsApp ${ch.whatsapp ? 'on' : 'off'}, email ${ch.email ? 'on' : 'off'}`;
+      body.replaceChildren(summary, codeRow, contentPanel(), h('div', { class: 'toolbar' }, tabs, search), listHolder);
       render();
     } catch (err) {
       fail(err);
@@ -835,7 +847,9 @@ function viewGuide(main) {
       type: 'button', role: 'tab', class: `seg-btn${filter === k ? ' active' : ''}`, 'aria-selected': String(filter === k),
       onclick: () => { filter = k; render(); },
     }, `${label} `, h('span', { class: 'seg-count' }, String(cnt(k))))));
-    const shown = items.filter((x) => filter === 'all' || x.status === filter);
+    const qd = query.replace(/\D/g, '');
+    const shown = items.filter((x) => (filter === 'all' || x.status === filter)
+      && (!query || `${x.name} ${x.email} ${x.phone}`.toLowerCase().includes(query) || (qd.length >= 4 && String(x.phone || '').replace(/\D/g, '').includes(qd))));
     if (!shown.length) {
       listHolder.replaceChildren(stateBox('📘', filter === 'paid' ? 'No buyers yet' : 'Nothing here', filter === 'paid' ? 'When someone pays for the guide on your website, or you unlock it for them, they show up here.' : 'Try another tab.'));
       return;
@@ -861,7 +875,7 @@ function viewGuide(main) {
   function card(o) {
     const [label, cls] = GUIDE_STATUS[o.status] || [o.status, ''];
     const contact = [o.phone, o.email].filter(Boolean).join(' · ');
-    const meta = [o.source === 'manual' ? 'Unlocked by you' : 'Paid on website', o.payment_id, o.amount ? `₹${(o.amount / 100).toLocaleString('en-IN')}` : 'Free'].filter(Boolean).join(' · ');
+    const meta = [o.source === 'manual' ? 'Added by you' : (o.note === 'Payment Button' ? 'Paid with Razorpay button' : 'Paid on website'), o.payment_id, o.amount ? `₹${(o.amount / 100).toLocaleString('en-IN')}` : 'Free'].filter(Boolean).join(' · ');
     const delivery = o.status === 'paid' ? [o.whatsapp_sent_at ? `WhatsApp sent ${fmtDateTime(o.whatsapp_sent_at)}` : 'WhatsApp not sent', o.email_sent_at ? `email sent ${fmtDateTime(o.email_sent_at)}` : 'email not sent'].join(' · ') : '';
     const actions = [];
     if (o.status === 'paid' && o.access_url) {
@@ -908,11 +922,12 @@ function viewGuide(main) {
     const cancel = h('button', { type: 'button', class: 'btn' }, 'Cancel');
     const m = openModal({ title: 'Unlock the guide for a buyer', body: h('div', null,
       h('p', { class: 'lead-sub', style: 'margin-top:0' }, 'Use this when someone paid you directly (UPI, cash). Their private link is sent automatically on WhatsApp and email when auto-send is on, and you can also send it yourself.'),
-      field('Name', name), h('div', { class: 'grid-2' }, field('WhatsApp number', phone), field('Email (optional)', email)),
+      field('Name', name), h('div', { class: 'grid-2' }, field('WhatsApp number (they open the guide with it)', phone), field('Email (optional)', email)),
       h('div', { class: 'grid-2' }, field('Amount received (₹)', amount), field('Note (optional)', note))), foot: [cancel, save] });
     cancel.addEventListener('click', () => m.close());
     save.addEventListener('click', async () => {
       if (!name.value.trim()) { name.focus(); return toast('Enter the buyer’s name', 'error'); }
+      if (String(phone.value).replace(/\D/g, '').length < 10) { phone.focus(); return toast('Enter their WhatsApp number — they use it to open the guide', 'error'); }
       setBusy(save, true, 'Unlocking…');
       try {
         const { item, sent } = await api('/guide', { method: 'POST', body: { name: name.value, phone: phone.value, email: email.value, amount: amount.value, note: note.value } });

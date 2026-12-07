@@ -901,8 +901,8 @@ function guide() {
         .then(function(r){return r.json().catch(function(){return {}}).then(function(j){j._status=r.status;return j})});}
       function loadRzp(){return new Promise(function(ok,no){if(window.Razorpay)return ok();var s=document.createElement('script');s.src='https://checkout.razorpay.com/v1/checkout.js';s.onload=ok;s.onerror=no;document.head.appendChild(s);});}
 
-      var pay=w.querySelector('.vg-pay'), btn=pay.querySelector('.vg-pay__btn');
-      pay.addEventListener('submit',function(e){
+      var pay=w.querySelector('.vg-pay'), btn=pay&&pay.querySelector('.vg-pay__btn');
+      if(btn) pay.addEventListener('submit',function(e){
         e.preventDefault(); err(pay,'');
         var f=Object.fromEntries(new FormData(pay)); f.lang=lang();
         if(!f.name.trim()||!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.trim())||f.phone.replace(/\D/g,'').length<10) return err(pay,t('fill'));
@@ -937,7 +937,8 @@ function guide() {
         sending:{en:'Sending…',bn:'পাঠানো হচ্ছে…',hi:'भेजा जा रहा है…'}};
       function lt(k){return LM[k][lang()]||LM[k].en}
       function openLogin(){if(!det||!w.querySelector('.vg-owned').hidden)return;det.open=true;setTimeout(function(){det.scrollIntoView({block:'center'});login.querySelector('input').focus({preventScroll:true});},60);}
-      if(q.get('locked')||location.hash==='#open') openLogin();
+      if(q.get('locked')||q.get('paid')||location.hash==='#open') openLogin();
+      if(q.get('paid')){var pn=document.createElement('p');pn.className='vg-code__sent';pn.textContent={en:'✓ Payment done! Enter the WhatsApp number you paid with to open your guide.',bn:'✓ পেমেন্ট হয়ে গেছে! গাইড খুলতে যে WhatsApp নম্বর দিয়ে পেমেন্ট করেছেন সেটা দিন।',hi:'✓ भुगतान हो गया! गाइड खोलने के लिए जिस WhatsApp नंबर से भुगतान किया, वह डालें।'}[lang()]||'';login.insertBefore(pn,login.firstChild);}
       w.querySelectorAll('a[href="#open"]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();openLogin();});});
       login.addEventListener('submit',function(e){
         e.preventDefault(); err(login,'');
@@ -947,6 +948,7 @@ function guide() {
         post('/api/guide/login/start',{id:id,lang:lang()}).then(function(d){
           btnS.disabled=false;
           if(!d.ok) return err(login,d.error||t('net'));
+          if(d.direct){location.href=d.read_url;return;}
           err(login,''); key=d.key; login.hidden=true; codeF.hidden=false;
           codeF.querySelector('.vg-code__sent').textContent=(d.channel==='email'?lt('sentE'):lt('sentW'))+d.sentTo;
           codeF.querySelector('input').value=''; codeF.querySelector('input').focus();

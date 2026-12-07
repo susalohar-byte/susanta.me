@@ -583,3 +583,5 @@ textarea.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; fon
 .gc-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 12px; border-radius: 12px; background: #F8FAFC; }
 .gc-row p { margin: 2px 0 0; }
 .gc-actions { display: flex; gap: 8px; }
+.gc-toggle { display: flex; gap: 10px; align-items: flex-start; margin: 10px 0 4px; padding: 12px 14px; border-radius: 12px; background: #F8FAFC; font-size: 14px; color: #334155; cursor: pointer; }
+.gc-toggle input { margin-top: 3px; }

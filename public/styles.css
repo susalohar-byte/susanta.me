@@ -1477,3 +1477,15 @@ body.vg-bar-on .wa-float { bottom: 84px; }
 .vg-card[data-pos="1"], .vg-card[data-pos="2"] { filter: brightness(.42) saturate(.85); box-shadow: 0 30px 60px rgba(0,0,0,.75), 0 0 0 1px rgba(0,0,0,.4); }
 .vg-card[data-pos="0"] { filter: none; box-shadow: 0 34px 70px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.1), 0 0 60px -10px rgba(163,230,53,.25); }
 
+/* Video Guide: Razorpay Payment Button */
+.vg-pay--button { display: grid; gap: 14px; justify-items: center; text-align: center; }
+.vg-rzp { display: flex; justify-content: center; min-height: 48px; }
+.vg-paysteps { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 10px; text-align: left; width: 100%; }
+.vg-paysteps li { counter-increment: s; position: relative; padding-left: 34px; font-size: 14.5px; line-height: 1.5; color: var(--vg-ink); }
+.vg-paysteps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--vg-ink); color: #fff; font-size: 12.5px; font-weight: 800; display: grid; place-items: center; }
+/* Video Guide: Bangla title in calligraphy (like the Bangla cover) */
+.vg-hero .vg-h1--bn { font-family: 'Galada', 'VG Bengali', cursive; font-weight: 400; font-size: clamp(46px, 7.4vw, 92px); line-height: 1.12; letter-spacing: 0; }
+.vg-hero .vg-h1--bn .vg-h1__brand { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.04em; color: #FF7A3D; font-size: .82em; }
+.vg-hero .vg-h1--bn em { color: #fff; position: relative; display: inline-block; padding-bottom: .12em; }
+.vg-hero .vg-h1--bn em::after { content: ""; position: absolute; left: 4%; right: 4%; bottom: 0; height: .09em; min-height: 4px; border-radius: 999px; background: var(--primary); }
+.vg-hero .vg-h1--bn em, .vg-hero .vg-h1--bn [lang="bn"] { font-family: 'Galada', 'VG Bengali', cursive; font-weight: 400; }
