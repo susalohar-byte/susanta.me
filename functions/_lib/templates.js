@@ -421,3 +421,36 @@ export function servicesHtml(items, variant = 'page') {
   if (!list.length) return '<p class="empty">Services coming soon.</p>';
   return list.map(serviceCard).join('');
 }
+
+
+// Video Guide showcase: one reel per line, "link | title" (title optional).
+// Links can be Instagram reels/posts, YouTube Shorts or videos, or a video file (.mp4/.webm, e.g. from /admin → Media).
+export const GUIDE_REELS_DEFAULT = [
+  'https://www.instagram.com/reel/Dgo6Sh1RxP_/ | Stickman explainer: goat farm earnings',
+  'https://www.instagram.com/reel/DgKC-H9RemN/ | Stickman explainer: ATM room rent',
+  'https://www.instagram.com/reel/DfWoWy0F0_c/ | Stickman explainer: petrol pump earnings',
+  'https://www.instagram.com/reel/Dgl1Xa1legv/ | Map explainer: Top 10 GK reel',
+].join('\n');
+
+export function guideReelsHtml(text) {
+  const items = String(text || '').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 24).map((line) => {
+    const [link, ...rest] = line.split('|').map((x) => x.trim());
+    const title = rest.join(' | ');
+    const ig = link.match(/instagram\.com\/(?:[\w.]+\/)?(reel|reels|p|tv)\/([A-Za-z0-9_-]{5,})/);
+    const yt = link.match(/(?:youtube\.com\/(?:shorts\/|watch\?v=|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+    const label = esc(title || 'Reel made with Claude');
+    if (ig) {
+      const kind = ig[1] === 'p' ? 'p' : 'reel';
+      const url = `https://www.instagram.com/${kind}/${ig[2]}/`;
+      return `<figure class="vg-reel vg-reel--ig"><div class="vg-reel__frame"><iframe src="${url}embed/?cr=1&amp;v=14" title="${label}" loading="lazy" allowtransparency="true" allow="encrypted-media; picture-in-picture; clipboard-write" scrolling="no" tabindex="-1"></iframe></div><figcaption><span class="vg-reel__title">${label}</span><a class="vg-reel__cta" href="${url}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Watch on Instagram</a></figcaption></figure>`;
+    }
+    if (yt) {
+      return `<figure class="vg-reel vg-reel--yt"><div class="vg-reel__frame"><iframe src="https://www.youtube-nocookie.com/embed/${yt[1]}?rel=0&amp;playsinline=1" title="${label}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><figcaption><span class="vg-reel__title">${label}</span></figcaption></figure>`;
+    }
+    if (/^(https:\/\/|\/)[^\s"'<>]+\.(mp4|webm|mov)(\?[^\s"'<>]*)?$/i.test(link) || /^\/media\/[a-z0-9][a-z0-9.\-]*$/.test(link)) {
+      return `<figure class="vg-reel vg-reel--file"><div class="vg-reel__frame"><video src="${esc(link)}" controls playsinline preload="metadata" aria-label="${label}"></video></div><figcaption><span class="vg-reel__title">${label}</span></figcaption></figure>`;
+    }
+    return '';
+  }).filter(Boolean);
+  return items.join('\n');
+}

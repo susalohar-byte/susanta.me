@@ -833,7 +833,7 @@ ${ctaBand('Ready to get more customers in Purulia?', 'Send a WhatsApp message wi
 
 function guide() {
   const buy = waLink('Hi Sushanta! I want to buy the "Make Viral Videos with Claude" guide (₹499) and pay by UPI.');
-  const body = readFileSync(join(root, 'scripts/guide-body.html'), 'utf8').replace('{{BUY}}', buy).replace('{{WA}}', waIcon(18)) + `
+  const body = readFileSync(join(root, 'scripts/guide-body.html'), 'utf8').replace('{{BUY}}', buy).replace('{{WA}}', waIcon(18)) + String.raw`
     <script>
     (function(){
       var w=document.querySelector('.vg'); if(!w) return;

@@ -1,6 +1,6 @@
 // Fills static pages with live content from /admin (D1) before they reach the visitor.
 import { getSettings, listRows } from './_lib/db.js';
-import { titleHtml, projectsHtml, reviewsHtml, postsHtml, plansHtml, faqsHtml, servicesHtml, homeVideosHtml, ratingCardHtml, faqSchemaJson, markLang, isBengali } from './_lib/templates.js';
+import { titleHtml, projectsHtml, reviewsHtml, postsHtml, plansHtml, faqsHtml, servicesHtml, homeVideosHtml, ratingCardHtml, faqSchemaJson, markLang, isBengali, guideReelsHtml } from './_lib/templates.js';
 import { SITE } from './_lib/layout.js';
 
 const SAFE_URL = /^(\/(?!\/)|https:\/\/)[^\s"'<>]*$/;
@@ -163,6 +163,13 @@ async function handle({ request, env, next }, url) {
         if (url.pathname !== '/reviews') return;
         const rows = await list('reviews');
         if (rows && !rows.length) el.setAttribute('content', 'noindex, follow');
+      },
+    })
+    .on('[data-cms-reels]', {
+      async element(el) {
+        const v = (await settings()).guide_reels;
+        const html = v ? guideReelsHtml(v) : '';
+        if (html) el.setInnerContent(html, { html: true });
       },
     })
     .on('[data-cms-list]', {

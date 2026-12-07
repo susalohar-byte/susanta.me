@@ -56,6 +56,13 @@ const SETTINGS_GROUPS = [
     stats: 4,
   },
   {
+    title: 'Video Guide reels', desc: 'The reels shown in the “Reels made with Claude” section of the Video Guide page.',
+    fields: [
+      { key: 'guide_reels', label: 'Reels (one per line)', type: 'textarea', placeholder: 'https://www.instagram.com/reel/…\nhttps://youtube.com/shorts/… | Optional title\n/media/my-reel.mp4',
+        help: 'Paste an Instagram reel link, a YouTube Shorts link, or a video file link (upload the .mp4 in Media library, then copy its link). Add “| title” after a link to show a caption. Leave empty to show the default reels.' },
+    ],
+  },
+  {
     title: 'SEO', desc: 'How your site looks when shared on WhatsApp, Facebook, LinkedIn…',
     fields: [
       { key: 'og_image', label: 'Share image', type: 'image', help: 'Recommended size 1200 × 630 pixels.' },
@@ -213,15 +220,19 @@ function fail(err) {
   toast(err.message || 'Something went wrong.', 'error');
 }
 
-function validateFile(file) {
+const VIDEO_EXT = ['mp4', 'webm'];
+const MAX_VIDEO_UPLOAD = 24 * 1024 * 1024;
+const isVideoName = (n) => VIDEO_EXT.includes((String(n).split('.').pop() || '').toLowerCase());
+function validateFile(file, { videos = false } = {}) {
   const ext = (file.name.split('.').pop() || '').toLowerCase();
-  if (!ALLOWED_EXT.includes(ext)) return `“${file.name}” isn't a supported image. Use PNG, JPG, WebP, GIF, SVG or ICO.`;
+  if (videos && VIDEO_EXT.includes(ext)) return file.size > MAX_VIDEO_UPLOAD ? `“${file.name}” is ${fmtSize(file.size)}. The maximum for videos is 24 MB.` : null;
+  if (!ALLOWED_EXT.includes(ext)) return `“${file.name}” isn't a supported image. Use PNG, JPG, WebP, GIF, SVG or ICO${videos ? ', or an MP4/WebM video' : ''}.`;
   if (file.size > MAX_UPLOAD) return `“${file.name}” is ${fmtSize(file.size)}. The maximum is 5 MB.`;
   return null;
 }
 
-async function uploadFile(file) {
-  const problem = validateFile(file);
+async function uploadFile(file, opts) {
+  const problem = validateFile(file, opts);
   if (problem) throw new Error(problem);
   const fd = new FormData();
   fd.append('file', file);
@@ -381,13 +392,13 @@ function imageField({ label, value = '', dark = false, help }) {
    ========================================================================= */
 function mediaLibrary(container, { onPick } = {}) {
   const picking = typeof onPick === 'function';
-  const fileIn = h('input', { type: 'file', accept: ACCEPT, multiple: true, tabindex: '-1', 'aria-hidden': 'true' });
-  const upBtn = h('button', { type: 'button', class: 'btn btn-primary' }, 'Upload images');
+  const fileIn = h('input', { type: 'file', accept: picking ? ACCEPT : `${ACCEPT},.mp4,.webm,video/mp4,video/webm`, multiple: true, tabindex: '-1', 'aria-hidden': 'true' });
+  const upBtn = h('button', { type: 'button', class: 'btn btn-primary' }, picking ? 'Upload images' : 'Upload images or videos');
   const progress = h('div', { class: 'upload-progress', role: 'status', hidden: true });
   const drop = h('div', { class: 'dropzone' },
     h('div', null, h('strong', null, 'Drag & drop images here'), ' or'),
     upBtn, fileIn, progress,
-    h('p', { class: 'help', style: 'margin:10px 0 0' }, 'PNG, JPG, WebP, GIF, SVG or ICO · max 5 MB each'));
+    h('p', { class: 'help', style: 'margin:10px 0 0' }, picking ? 'PNG, JPG, WebP, GIF, SVG or ICO · max 5 MB each' : 'Images: PNG, JPG, WebP, GIF, SVG or ICO, max 5 MB · Videos (for the Video Guide reels): MP4 or WebM, max 24 MB'));
   const grid = h('div');
   container.replaceChildren(drop, grid);
 
@@ -416,8 +427,10 @@ function mediaLibrary(container, { onPick } = {}) {
 
   function card(item) {
     const name = String(item.key || '').split('/').pop() || item.key;
-    const img = h('img', { alt: name, loading: 'lazy' });
+    const vid = isVideoName(name);
+    const img = vid ? h('video', { muted: true, preload: 'metadata', playsInline: true }) : h('img', { alt: name, loading: 'lazy' });
     img.src = item.url;
+    if (vid && picking) return h('div', { hidden: true });
     const meta = h('div', { class: 'media-meta' },
       h('div', { class: 'media-name', title: item.key }, name),
       h('div', { class: 'media-size' }, [fmtSize(item.size), item.uploaded ? ' · ' + fmtDate(item.uploaded) : '']));
@@ -447,16 +460,17 @@ function mediaLibrary(container, { onPick } = {}) {
   async function uploadMany(files) {
     files = [...files];
     if (!files.length) return;
-    const bad = files.map(validateFile).filter(Boolean);
+    const vopt = { videos: !picking };
+    const bad = files.map((f) => validateFile(f, vopt)).filter(Boolean);
     bad.forEach((m) => toast(m, 'error'));
-    files = files.filter((f) => !validateFile(f));
+    files = files.filter((f) => !validateFile(f, vopt));
     if (!files.length) return;
     setBusy(upBtn, true, 'Uploading…');
     progress.hidden = false;
     let done = 0;
     for (const f of files) {
       progress.textContent = `Uploading ${done + 1} of ${files.length}: ${f.name}`;
-      try { await uploadFile(f); done++; }
+      try { await uploadFile(f, vopt); done++; }
       catch (err) { fail(err); if (err instanceof AuthError) break; }
     }
     progress.hidden = true;
