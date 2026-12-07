@@ -18,6 +18,7 @@ function finish(response, path) {
   for (const [k, v] of Object.entries(SECURITY_HEADERS)) res.headers.set(k, v);
   const type = res.headers.get('content-type') || '';
   if (res.ok && path.startsWith('/assets/')) res.headers.set('Cache-Control', 'public, max-age=604800, stale-while-revalidate=86400');
+  if (path.startsWith('/guide/') || path.startsWith('/api/guide/')) res.headers.set('X-Robots-Tag', 'noindex, nofollow');
   else if (res.ok && /^\/(styles\.css|script\.js|site\.webmanifest)$/.test(path)) res.headers.set('Cache-Control', 'public, max-age=600, stale-while-revalidate=86400');
   if (type.includes('text/html')) res.headers.delete('Access-Control-Allow-Origin');
   return res;
@@ -28,12 +29,12 @@ export async function onRequest(context) {
   // One URL per page: /services/x/ and /services/x.html (same for blog) redirect to /services/x.
   const dup = url.pathname.match(/^\/(services|blog)\/([a-z0-9-]+)(?:\/|\.html)$/);
   if (dup) return Response.redirect(`${url.origin}/${dup[1]}/${dup[2]}${url.search}`, 301);
-  if (url.pathname === '/favicon.ico') return Response.redirect(`${url.origin}/assets/images/apple-touch-icon.png`, 301);
+  if (url.pathname === '/favicon.ico') return Response.redirect(`${url.origin}/assets/images/favicon-32.png`, 301);
   return finish(await handle(context, url), url.pathname);
 }
 
 async function handle({ request, env, next }, url) {
-  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/admin') || url.pathname.startsWith('/media/')) return next();
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/admin') || url.pathname.startsWith('/media/') || url.pathname.startsWith('/guide/')) return next();
 
   const response = await next();
   const type = response.headers.get('content-type') || '';
@@ -67,6 +68,8 @@ async function handle({ request, env, next }, url) {
     })
     .on('meta[data-cms-og]', {
       async element(el) {
+        // Only swap the site-wide default; pages with their own share image keep it.
+        if (!(el.getAttribute('content') || '').endsWith('/assets/images/og-hero.jpg')) return;
         const v = (await settings()).og_image;
         if (v && SAFE_URL.test(v)) el.setAttribute('content', v.startsWith('/') ? SITE + v : v);
       },

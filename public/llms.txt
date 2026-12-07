@@ -16,6 +16,7 @@ Website plans (one-time): Starter ₹6,999 · Growth & Automation ₹14,999 · F
 
 ## Key pages
 - [Digital marketing in Purulia](https://susanta.me/digital-marketing-purulia): services, prices and areas served in Purulia district
+- [Claude Video Editing Guide](https://susanta.me/claude-video-editing): ebook in English, Bangla and Hindi on editing and making Reels and AI videos with Claude; 68 prompts; ₹499
 - [Pricing](https://susanta.me/pricing): plan comparison and monthly add-ons
 - [FAQ](https://susanta.me/faq): timelines, payments, ad budgets, support
 - [Process](https://susanta.me/process): 7-day launch process

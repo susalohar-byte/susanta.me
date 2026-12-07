@@ -13,7 +13,7 @@ export const waIcon = (size = 20, fill = 'currentColor') =>
 export const waLink = (text) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
 
 export const NAV = [
-  ['/', 'Home'], ['/services', 'Services'], ['/work', 'Work'], ['/pricing', 'Pricing'], ['/blog', 'Blog'],
+  ['/', 'Home'], ['/services', 'Services'], ['/work', 'Work'], ['/pricing', 'Pricing'], ['/claude-video-editing', 'Video Guide'], ['/blog', 'Blog'],
 ];
 
 export const BUSINESS = {
@@ -22,7 +22,7 @@ export const BUSINESS = {
   name: 'Sushanta Digital',
   url: `${SITE}/`,
   logo: `${SITE}/assets/logo.svg`,
-  image: `${SITE}/assets/images/og-cover.jpg`,
+  image: `${SITE}/assets/images/og-hero.jpg`,
   description: 'Lead generation, WhatsApp automation, Meta ads, AI videos and fast websites for local businesses in Purulia, West Bengal and across India.',
   disambiguatingDescription: 'Digital marketing and website agency run by Sushanta Lohar in Manbazar, Purulia. Not a CSC or government service centre.',
   telephone: '+91-9547771118',
@@ -45,7 +45,7 @@ export const BUSINESS = {
 
 const WEBSITE = { '@type': 'WebSite', '@id': `${SITE}/#website`, url: `${SITE}/`, name: 'Sushanta Digital', inLanguage: 'en-IN', publisher: { '@id': `${SITE}/#business` } };
 
-export function head({ path, canonical, title, description, crumb, schema = [], ogType = 'website', image = '/assets/images/og-cover.jpg', robots = 'index, follow, max-image-preview:large', preload, dateModified, pageType = 'WebPage' }) {
+export function head({ path, canonical, title, description, crumb, schema = [], ogType = 'website', image = '/assets/images/og-hero.jpg', robots = 'index, follow, max-image-preview:large', preload, dateModified, pageType = 'WebPage' }) {
   const url = SITE + (canonical || path);
   const graph = [BUSINESS, WEBSITE, {
     '@type': pageType, '@id': `${url}#webpage`, url, name: title, description,
@@ -82,11 +82,13 @@ export function head({ path, canonical, title, description, crumb, schema = [], 
   <meta property="og:image" content="${esc(img)}" data-cms-og>
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Sushanta Digital homepage: Grow Your Business Online">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${esc(title)}">
   <meta name="twitter:description" content="${esc(description)}">
   <meta name="twitter:image" content="${esc(img)}" data-cms-og>
-  <link rel="icon" href="/assets/logo.svg" data-cms-favicon>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" data-cms-favicon>
+  <link rel="icon" href="/assets/images/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">

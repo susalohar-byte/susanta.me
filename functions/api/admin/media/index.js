@@ -8,7 +8,7 @@ export async function onRequestGet({ env }) {
   let cursor;
   do {
     const page = await MEDIA.list({ cursor, limit: 1000 });
-    for (const o of page.objects) items.push({ key: o.key, url: `/media/${o.key}`, size: o.size, uploaded: o.uploaded.toISOString() });
+    for (const o of page.objects) if (!o.key.startsWith('guide:')) items.push({ key: o.key, url: `/media/${o.key}`, size: o.size, uploaded: o.uploaded.toISOString() });
     cursor = page.truncated ? page.cursor : undefined;
   } while (cursor);
   items.sort((a, b) => b.uploaded.localeCompare(a.uploaded));

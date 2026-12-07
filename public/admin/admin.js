@@ -526,7 +526,7 @@ function closeDrawer() {
 const confirmLeave = () => !leaveGuard || !leaveGuard() || window.confirm('You have unsaved changes. Leave without saving?');
 
 const ROUTES = {
-  dashboard: viewDashboard, leads: viewLeads, settings: viewSettings, services: viewServices, projects: viewProjects, plans: viewPlans, faqs: viewFaqs,
+  dashboard: viewDashboard, leads: viewLeads, guide: viewGuide, settings: viewSettings, services: viewServices, projects: viewProjects, plans: viewPlans, faqs: viewFaqs,
   reviews: viewReviews, blog: viewBlog, media: viewMedia,
 };
 
@@ -743,6 +743,123 @@ function viewLeads(main) {
         h('a', { class: 'btn btn-primary btn-sm', href: `https://wa.me/${waNum}?text=${encodeURIComponent(`Hi ${lead.name}, this is Sushanta from Sushanta Digital — thanks for your enquiry!`)}`, target: '_blank', rel: 'noopener' }, 'WhatsApp'),
         h('a', { class: 'btn btn-sm', href: `tel:+${waNum}` }, `Call ${lead.phone}`),
         delBtn));
+  }
+
+  load();
+}
+
+/* =========================================================================
+   Guide buyers (paid "Make Viral Videos with Claude" guide)
+   ========================================================================= */
+const GUIDE_STATUS = { paid: ['Has access', 'badge-live'], created: ['Checkout not finished', ''], revoked: ['Access removed', ''] };
+
+function viewGuide(main) {
+  const addBtn = h('button', { type: 'button', class: 'btn btn-primary' }, '+ Unlock for a buyer');
+  const { body } = page(main, 'Guide buyers', 'People who bought the Claude video editing guide. Paid on the website = unlocked automatically. Paid you by UPI on WhatsApp? Unlock it here and send them their link.', addBtn);
+  let items = [];
+  let filter = 'paid';
+  const summary = h('p', { class: 'lead-sub' });
+  const tabs = h('div', { class: 'seg', role: 'tablist', 'aria-label': 'Filter buyers' });
+  const listHolder = h('div');
+  addBtn.addEventListener('click', () => grantDialog());
+
+  async function load() {
+    body.replaceChildren(loadingState('Loading buyers…'));
+    try {
+      const d = await api('/guide');
+      items = d.items || [];
+      summary.textContent = `${d.paid} buyer${d.paid === 1 ? '' : 's'} with access · ₹${Number(d.revenue || 0).toLocaleString('en-IN')} total`;
+      body.replaceChildren(summary, h('div', { class: 'toolbar' }, tabs), listHolder);
+      render();
+    } catch (err) {
+      fail(err);
+      body.replaceChildren(stateBox('!', 'Couldn’t load buyers', err.message, h('button', { type: 'button', class: 'btn', onclick: load }, 'Try again')));
+    }
+  }
+
+  function render() {
+    const cnt = (k) => (k === 'all' ? items.length : items.filter((x) => x.status === k).length);
+    tabs.replaceChildren(...[['paid', 'Has access'], ['created', 'Unfinished'], ['revoked', 'Removed'], ['all', 'All']].map(([k, label]) => h('button', {
+      type: 'button', role: 'tab', class: `seg-btn${filter === k ? ' active' : ''}`, 'aria-selected': String(filter === k),
+      onclick: () => { filter = k; render(); },
+    }, `${label} `, h('span', { class: 'seg-count' }, String(cnt(k))))));
+    const shown = items.filter((x) => filter === 'all' || x.status === filter);
+    if (!shown.length) {
+      listHolder.replaceChildren(stateBox('📘', filter === 'paid' ? 'No buyers yet' : 'Nothing here', filter === 'paid' ? 'When someone pays for the guide on your website, or you unlock it for them, they show up here.' : 'Try another tab.'));
+      return;
+    }
+    listHolder.replaceChildren(h('div', { class: 'leads' }, shown.map(card)));
+  }
+
+  const waFor = (phone) => { const d = String(phone || '').replace(/\D/g, ''); return d.length === 10 ? `91${d}` : d; };
+  const linkMsg = (o) => `Hi ${o.name}, thanks for buying "Make Viral Videos with Claude"! Open your guide here (read online + download the English, Bangla and Hindi PDFs): ${o.access_url}\nKeep this link private, it unlocks the guide on any phone or laptop.`;
+
+  async function act(o, body, okMsg) {
+    try {
+      const { item } = await api(`/guide/${o.id}`, { method: 'PUT', body });
+      Object.assign(o, item); render(); toast(okMsg);
+    } catch (err) { fail(err); }
+  }
+
+  function card(o) {
+    const [label, cls] = GUIDE_STATUS[o.status] || [o.status, ''];
+    const contact = [o.phone, o.email].filter(Boolean).join(' · ');
+    const meta = [o.source === 'manual' ? 'Unlocked by you' : 'Paid on website', o.payment_id, o.amount ? `₹${(o.amount / 100).toLocaleString('en-IN')}` : 'Free'].filter(Boolean).join(' · ');
+    const actions = [];
+    if (o.status === 'paid' && o.access_url) {
+      actions.push(h('button', { type: 'button', class: 'btn btn-sm', onclick: async () => toast((await copyText(o.access_url)) ? 'Link copied ✓' : 'Couldn’t copy') }, 'Copy access link'));
+      if (waFor(o.phone)) actions.push(h('a', { class: 'btn btn-primary btn-sm', href: `https://wa.me/${waFor(o.phone)}?text=${encodeURIComponent(linkMsg(o))}`, target: '_blank', rel: 'noopener' }, 'Send link on WhatsApp'));
+      actions.push(h('button', { type: 'button', class: 'btn btn-sm btn-danger', onclick: async () => {
+        if (await confirmDialog(`Remove ${o.name}'s access? Their link stops working. You can give access back later (with a new link).`, { okText: 'Remove access' })) act(o, { action: 'revoke' }, 'Access removed');
+      } }, 'Remove access'));
+    } else if (o.status === 'revoked') {
+      actions.push(h('button', { type: 'button', class: 'btn btn-sm', onclick: () => act(o, { action: 'restore' }, 'Access given back with a new link ✓') }, 'Give access back'));
+    } else if (o.status === 'created') {
+      actions.push(h('button', { type: 'button', class: 'btn btn-sm', onclick: async () => {
+        if (await confirmDialog(`Only do this if ${o.name} really paid (check Razorpay or your UPI app). Unlock the guide for them?`, { title: 'Unlock by hand?', okText: 'Unlock', danger: false })) act(o, { action: 'unlock' }, 'Unlocked ✓');
+      } }, 'Mark as paid'));
+      actions.push(h('button', { type: 'button', class: 'btn btn-sm btn-danger', onclick: async () => {
+        if (!(await confirmDialog(`Delete this unfinished checkout from ${o.name}?`))) return;
+        try { await api(`/guide/${o.id}`, { method: 'DELETE' }); items = items.filter((x) => x.id !== o.id); render(); toast('Deleted'); } catch (err) { fail(err); }
+      } }, 'Delete'));
+    }
+    const note = h('textarea', { class: 'lead-note', rows: 1, placeholder: 'Note…', 'aria-label': `Note for ${o.name}` });
+    note.value = o.note || '';
+    note.addEventListener('change', () => act(o, { note: note.value }, 'Note saved ✓'));
+    return h('article', { class: 'lead' },
+      h('div', { class: 'lead-main' },
+        h('div', { class: 'lead-top' },
+          h('div', null,
+            h('h3', null, o.name || '(no name)', h('span', { class: `badge ${cls}` }, label)),
+            h('p', { class: 'lead-sub' }, `${fmtDateTime(o.paid_at || o.created_at)}${contact ? ` · ${contact}` : ''}`))),
+        h('p', { class: 'lead-meta' }, meta),
+        note),
+      h('div', { class: 'lead-actions' }, ...actions));
+  }
+
+  function grantDialog() {
+    const name = h('input', { type: 'text', maxlength: 120, required: true });
+    const phone = h('input', { type: 'tel', maxlength: 30, placeholder: '+91…' });
+    const email = h('input', { type: 'email', maxlength: 160 });
+    const amount = h('input', { type: 'number', min: 0, step: 1, value: 499 });
+    const note = h('input', { type: 'text', maxlength: 500, placeholder: 'e.g. Paid by UPI, ref 1234' });
+    const save = h('button', { type: 'button', class: 'btn btn-primary' }, 'Unlock guide');
+    const cancel = h('button', { type: 'button', class: 'btn' }, 'Cancel');
+    const m = openModal({ title: 'Unlock the guide for a buyer', body: h('div', null,
+      h('p', { class: 'lead-sub', style: 'margin-top:0' }, 'Use this when someone paid you directly (UPI, cash). You get a private link to send them.'),
+      field('Name', name), h('div', { class: 'grid-2' }, field('WhatsApp number', phone), field('Email (optional)', email)),
+      h('div', { class: 'grid-2' }, field('Amount received (₹)', amount), field('Note (optional)', note))), foot: [cancel, save] });
+    cancel.addEventListener('click', () => m.close());
+    save.addEventListener('click', async () => {
+      if (!name.value.trim()) { name.focus(); return toast('Enter the buyer’s name', 'error'); }
+      setBusy(save, true, 'Unlocking…');
+      try {
+        const { item } = await api('/guide', { method: 'POST', body: { name: name.value, phone: phone.value, email: email.value, amount: amount.value, note: note.value } });
+        items.unshift(item); filter = 'paid'; m.close(); render();
+        toast('Unlocked ✓ Now send them their link');
+      } catch (err) { fail(err); setBusy(save, false); }
+    });
+    setTimeout(() => name.focus(), 40);
   }
 
   load();

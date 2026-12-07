@@ -2,7 +2,7 @@ import { listRows } from './_lib/db.js';
 import { SITE } from './_lib/layout.js';
 
 const PAGES = [['/', '1.0'], ['/services', '0.9'], ['/pricing', '0.9'], ['/work', '0.8'], ['/contact', '0.8'], ['/about', '0.7'],
-  ['/reviews', '0.7'], ['/blog', '0.7'], ['/process', '0.6'], ['/faq', '0.6'], ['/privacy-policy', '0.3'], ['/terms', '0.3'], ['/digital-marketing-purulia', '0.9']];
+  ['/reviews', '0.7'], ['/blog', '0.7'], ['/process', '0.6'], ['/faq', '0.6'], ['/privacy-policy', '0.3'], ['/terms', '0.3'], ['/digital-marketing-purulia', '0.9'], ['/claude-video-editing', '0.8']];
 
 export async function onRequestGet({ env }) {
   const posts = env.DB ? await listRows(env, 'posts', { publishedOnly: true }).catch(() => []) : [];

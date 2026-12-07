@@ -2,7 +2,7 @@
   "settings": {
     "logo": "/assets/logo.svg",
     "logo_white": "/assets/logo-white.svg",
-    "favicon": "/assets/logo.svg",
+    "favicon": "/assets/favicon.svg",
     "hero_image": "/assets/images/hero-portrait.jpg",
     "hero_note": "Digital solutions for local businesses",
     "hero_title": "Grow Your Business [[Online]]",
@@ -23,7 +23,7 @@
     "stat_3_label": "Languages: Bengali, Hindi, English",
     "stat_4_value": "50%",
     "stat_4_label": "Pay the rest after you approve",
-    "og_image": "/assets/images/og-cover.jpg"
+    "og_image": "/assets/images/og-hero.jpg"
   },
   "projects": [
     {

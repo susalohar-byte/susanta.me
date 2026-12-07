@@ -831,7 +831,87 @@ ${ctaBand('Ready to get more customers in Purulia?', 'Send a WhatsApp message wi
   });
 }
 
+function guide() {
+  const buy = waLink('Hi Sushanta! I want to buy the "Make Viral Videos with Claude" guide (₹499) and pay by UPI.');
+  const body = readFileSync(join(root, 'scripts/guide-body.html'), 'utf8').replace('{{BUY}}', buy).replace('{{WA}}', waIcon(18)) + `
+    <script>
+    (function(){
+      var w=document.querySelector('.vg'); if(!w) return;
+      var saved=null; try{saved=localStorage.getItem('vg-lang')}catch(e){}
+      var q=new URLSearchParams(location.search), nav=(navigator.language||'').slice(0,2);
+      function lang(){return w.getAttribute('data-lang')}
+      function set(l){w.setAttribute('data-lang',l);try{localStorage.setItem('vg-lang',l)}catch(e){}
+        w.querySelectorAll('[data-set]').forEach(function(b){var on=b.dataset.set===l;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});}
+      w.querySelectorAll('[data-set]').forEach(function(b){b.addEventListener('click',function(){set(b.dataset.set)})});
+      set(['en','bn','hi'].indexOf(q.get('lang'))>=0?q.get('lang'):(saved||(nav==='bn'||nav==='hi'?nav:'en')));
+      if(q.get('locked')) w.querySelector('.vg-locked').hidden=false;
+
+      var MSG={
+        busy:{en:'Opening secure payment…',bn:'নিরাপদ পেমেন্ট খুলছে…',hi:'सुरक्षित भुगतान खुल रहा है…'},
+        fill:{en:'Please enter your name, a valid email and your WhatsApp number.',bn:'নাম, সঠিক ইমেইল আর WhatsApp নম্বর দিন।',hi:'कृपया नाम, सही ईमेल और WhatsApp नंबर डालें।'},
+        off:{en:'Online payment isn’t switched on yet. Please use “Pay by UPI on WhatsApp” below.',bn:'অনলাইন পেমেন্ট এখনও চালু হয়নি। নিচের “WhatsApp-এ UPI” অপশনটা ব্যবহার করুন।',hi:'ऑनलाइन भुगतान अभी चालू नहीं है। नीचे “WhatsApp पर UPI” विकल्प इस्तेमाल करें।'},
+        net:{en:'Couldn’t connect. Check your internet and try again.',bn:'কানেক্ট হচ্ছে না। ইন্টারনেট দেখে আবার চেষ্টা করুন।',hi:'कनेक्ट नहीं हो पाया। इंटरनेट देखकर फिर कोशिश करें।'},
+        verify:{en:'Checking your payment…',bn:'পেমেন্ট যাচাই হচ্ছে…',hi:'भुगतान जाँचा जा रहा है…'}
+      };
+      function t(k){return (MSG[k]||{})[lang()]||MSG[k].en}
+      function owned(){w.querySelector('.vg-owned').hidden=false;w.querySelector('.vg-pay').hidden=true;w.querySelector('.vg-alt').hidden=true;
+        w.querySelectorAll('.vg-hero__cta').forEach(function(a){a.href='/guide/read'});}
+      fetch('/api/guide/me',{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(d){if(d&&d.access){owned();w.querySelector('.vg-locked').hidden=true;}}).catch(function(){});
+
+      function err(form,msg){var e=form.querySelector('.vg-pay__err');e.textContent=msg||'';e.hidden=!msg;}
+      function done(d){w.querySelector('.vg-pay').hidden=true;w.querySelector('.vg-alt').hidden=true;var box=w.querySelector('.vg-done');box.hidden=false;
+        box.querySelector('.vg-done__link').value=d.access_url;box.scrollIntoView({block:'center'});}
+      function post(url,data){return fetch(url,{method:'POST',headers:{'content-type':'application/json'},credentials:'same-origin',body:JSON.stringify(data)})
+        .then(function(r){return r.json().catch(function(){return {}}).then(function(j){j._status=r.status;return j})});}
+      function loadRzp(){return new Promise(function(ok,no){if(window.Razorpay)return ok();var s=document.createElement('script');s.src='https://checkout.razorpay.com/v1/checkout.js';s.onload=ok;s.onerror=no;document.head.appendChild(s);});}
+
+      var pay=w.querySelector('.vg-pay'), btn=pay.querySelector('.vg-pay__btn');
+      pay.addEventListener('submit',function(e){
+        e.preventDefault(); err(pay,'');
+        var f=Object.fromEntries(new FormData(pay));
+        if(!f.name.trim()||!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.trim())||f.phone.replace(/\D/g,'').length<10) return err(pay,t('fill'));
+        btn.disabled=true; err(pay,t('busy'));
+        Promise.all([post('/api/guide/order',f),loadRzp().catch(function(){})]).then(function(r){
+          var o=r[0];
+          if(o._status===503&&o.fallback){btn.disabled=false;return err(pay,t('off'));}
+          if(!o.order_id||!window.Razorpay){btn.disabled=false;return err(pay,o.error||t('net'));}
+          err(pay,'');
+          var rzp=new Razorpay({key:o.key,amount:o.amount,currency:o.currency,order_id:o.order_id,name:'Sushanta Digital',description:o.product,
+            prefill:{name:o.name,email:o.email,contact:o.phone},theme:{color:'#A3E635'},
+            modal:{ondismiss:function(){btn.disabled=false;}},
+            handler:function(res){err(pay,t('verify'));post('/api/guide/verify',res).then(function(d){btn.disabled=false;if(d.ok)done(d);else err(pay,d.error||t('net'));}).catch(function(){btn.disabled=false;err(pay,t('net'))});}});
+          rzp.on('payment.failed',function(x){btn.disabled=false;err(pay,(x&&x.error&&x.error.description)||t('net'));});
+          rzp.open();
+        }).catch(function(){btn.disabled=false;err(pay,t('net'));});
+      });
+
+      var rest=w.querySelector('.vg-restore__form');
+      rest.addEventListener('submit',function(e){
+        e.preventDefault(); err(rest,'');
+        post('/api/guide/restore',Object.fromEntries(new FormData(rest))).then(function(d){if(d.ok)location.href=d.read_url;else err(rest,d.error||t('net'));}).catch(function(){err(rest,t('net'))});
+      });
+    })();
+    </script>
+`;
+  return page({
+    path: '/claude-video-editing',
+    head: {
+      title: 'Claude Video Editing Guide (English, Bangla, Hindi)',
+      description: 'Learn Claude video editing step by step: cut, caption and reframe videos, make animated and stickman Reels, and create AI video. Guide + 68 prompts, ₹499.',
+      crumb: [['Video Guide', '/claude-video-editing']],
+      image: '/assets/images/og-guide.jpg',
+      ogType: 'product',
+      schema: [{ '@type': 'Book', '@id': `${SITE}/claude-video-editing#guide`, name: 'Make Viral Videos with Claude: Claude Video Editing Guide', bookFormat: 'https://schema.org/EBook', inLanguage: ['en', 'bn', 'hi'], numberOfPages: 59,
+        description: 'Step-by-step guide to editing videos and making animated, stickman and AI videos with Claude, plus an Instagram Reels growth system.',
+        image: `${SITE}/assets/guide/cover-en.jpg`, url: `${SITE}/claude-video-editing`, author: { '@id': `${SITE}/#sushanta` }, publisher: { '@id': `${SITE}/#business` },
+        offers: { '@type': 'Offer', price: '499', priceCurrency: 'INR', availability: 'https://schema.org/InStock', url: `${SITE}/claude-video-editing#buy` } }],
+    },
+    body,
+    contact: false,
+  });
+}
+
 const pages = { 'index.html': home(), 'services.html': services(), 'work.html': work(), 'pricing.html': pricing(), 'about.html': about(),
-  'process.html': processPage(), 'reviews.html': reviewsPage(), 'faq.html': faq(), 'blog.html': blog(), 'contact.html': contact(), 'privacy-policy.html': privacy(), 'terms.html': terms(), 'digital-marketing-purulia.html': purulia(), '404.html': notFound() };
+  'process.html': processPage(), 'reviews.html': reviewsPage(), 'faq.html': faq(), 'blog.html': blog(), 'contact.html': contact(), 'privacy-policy.html': privacy(), 'terms.html': terms(), 'digital-marketing-purulia.html': purulia(), 'claude-video-editing.html': guide(), '404.html': notFound() };
 for (const [file, html] of Object.entries(pages)) out(file, html);
 console.log(`Built ${Object.keys(pages).length} pages`);
