@@ -843,6 +843,33 @@ function guide() {
       function set(l){w.setAttribute('data-lang',l);try{localStorage.setItem('vg-lang',l)}catch(e){}
         w.querySelectorAll('[data-set]').forEach(function(b){var on=b.dataset.set===l;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});}
       w.querySelectorAll('[data-set]').forEach(function(b){b.addEventListener('click',function(){set(b.dataset.set)})});
+      // Hero cover stack: front card swipes away to the back on click, tap, swipe or every few seconds.
+      var stack=w.querySelector('.vg-stack');
+      if(stack){
+        var cards=[].slice.call(stack.querySelectorAll('.vg-card')), busy=false, timer=null;
+        var still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+        function front(){return cards.filter(function(c){return c.dataset.pos==='0'})[0];}
+        function next(dir){
+          if(busy) return; busy=true;
+          var f=front(); f.classList.add(dir>0?'is-out-r':'is-out-l');
+          setTimeout(function(){
+            cards.forEach(function(c){c.dataset.pos=String((+c.dataset.pos+2)%3);});
+            f.classList.remove('is-out-l','is-out-r');
+            setTimeout(function(){busy=false;},420);
+          }, still?0:340);
+        }
+        function bring(l){var tries=0;while(front().dataset.cover!==l&&tries++<3){cards.forEach(function(c){c.dataset.pos=String((+c.dataset.pos+2)%3);});}}
+        function auto(){clearInterval(timer);if(!still) timer=setInterval(function(){if(!document.hidden) next(-1);},4200);}
+        var x0=null, moved=false;
+        stack.addEventListener('pointerdown',function(e){x0=e.clientX;moved=false;});
+        stack.addEventListener('pointerup',function(e){if(x0===null)return;var dx=e.clientX-x0;x0=null;if(Math.abs(dx)>30){moved=true;next(dx>0?1:-1);auto();}});
+        stack.addEventListener('click',function(){if(moved){moved=false;return;}next(-1);auto();});
+        stack.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '||e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();next(e.key==='ArrowRight'?1:-1);auto();}});
+        stack.addEventListener('mouseenter',function(){clearInterval(timer);});
+        stack.addEventListener('mouseleave',auto);
+        setTimeout(function(){bring(lang());auto();},0); // after the saved language is applied
+        w.querySelectorAll('[data-set]').forEach(function(b){b.addEventListener('click',function(){bring(b.dataset.set);auto();})});
+      }
       set(['en','bn','hi'].indexOf(q.get('lang'))>=0?q.get('lang'):(saved||(nav==='bn'||nav==='hi'?nav:'en')));
       if(q.get('locked')) w.querySelector('.vg-locked').hidden=false;
 

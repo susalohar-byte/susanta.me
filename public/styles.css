@@ -1431,3 +1431,45 @@ body.vg-bar-on .wa-float { bottom: 84px; }
 .vg-learn--steps { display: block; max-width: 980px; margin: 0 auto; }
 .vg-learn--steps .vg-toc { grid-template-columns: 1fr 1fr; gap: 14px; }
 @media (max-width: 760px) { .vg-learn--steps .vg-toc { grid-template-columns: 1fr; } }
+/* Video Guide hero: animated cover stack (click / tap / swipe) */
+.vg-hero .vg-cover { max-width: 620px; }
+.vg-stack { position: relative; height: 440px; margin: 0 auto; cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; outline: none; animation: vg-bob 6s ease-in-out infinite; }
+.vg-stack:focus-visible { outline: 2px solid var(--primary); outline-offset: 8px; border-radius: 20px; }
+.vg-card { position: absolute; left: 50%; top: 0; width: 300px; height: auto; border-radius: 14px; box-shadow: 0 30px 60px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.08); transition: transform .55s cubic-bezier(.2,.8,.2,1), opacity .4s ease, filter .4s ease; -webkit-user-drag: none; }
+.vg-card[data-pos="0"] { z-index: 3; transform: translateX(-50%) rotate(0deg); }
+.vg-card[data-pos="1"] { z-index: 2; transform: translateX(-8%) translateY(26px) rotate(9deg) scale(.84); filter: brightness(.7); }
+.vg-card[data-pos="2"] { z-index: 1; transform: translateX(-92%) translateY(26px) rotate(-9deg) scale(.84); filter: brightness(.7); }
+.vg-card.is-out-l { z-index: 4; transform: translateX(-190%) translateY(10px) rotate(-24deg) scale(.92); opacity: .0; }
+.vg-card.is-out-r { z-index: 4; transform: translateX(90%) translateY(10px) rotate(24deg) scale(.92); opacity: .0; }
+.vg-stack:hover .vg-card[data-pos="0"] { transform: translateX(-50%) translateY(-6px) rotate(-1deg); }
+@keyframes vg-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+.vg-stack__hint { margin: 14px 0 0; font-size: 13px; color: rgba(255,255,255,.6); }
+.vg-hero .vg-cover::before { bottom: 40px; }
+.vg-hero .vg-cover .vg-chip, .vg-hero .vg-cover .vg-sticker { z-index: 5; }
+.vg-hero .vg-cover .vg-chip--a { top: 60px; left: 0; }
+.vg-hero .vg-cover .vg-chip--b { bottom: 90px; left: 2%; }
+.vg-hero .vg-cover .vg-sticker { bottom: 96px; right: 0; }
+@media (prefers-reduced-motion: reduce) { .vg-stack { animation: none; } .vg-card { transition: none; } }
+@media (max-width: 640px) {
+  .vg-stack { height: 340px; }
+  .vg-card { width: 220px; border-radius: 11px; }
+  .vg-card[data-pos="1"] { transform: translateX(-12%) translateY(20px) rotate(9deg) scale(.82); }
+  .vg-card[data-pos="2"] { transform: translateX(-88%) translateY(20px) rotate(-9deg) scale(.82); }
+  .vg-hero .vg-cover .vg-chip--a { top: 30px; left: -4px; }
+  .vg-hero .vg-cover .vg-chip--b { bottom: 70px; left: 0; }
+  .vg-hero .vg-cover .vg-sticker { bottom: 64px; right: -4px; }
+}
+/* Video Guide hero: sign-in pill + trust pills */
+.vg-signin { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; padding: 9px 16px; border-radius: 999px; border: 1px solid rgba(163,230,53,.45); background: rgba(163,230,53,.08); color: var(--primary); font-size: 14px; font-weight: 700; text-decoration: none; transition: background .2s ease, color .2s ease; }
+.vg-signin svg { width: 15px; height: 15px; }
+.vg-signin:hover { background: var(--primary); color: var(--primary-foreground); text-decoration: none; }
+.vg-trust { list-style: none; padding: 0; margin: 20px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.vg-trust li { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px 7px 7px; border-radius: 999px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); color: rgba(255,255,255,.88); font-size: 13.5px; font-weight: 600; }
+.vg-trust__ico { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: rgba(163,230,53,.16); color: var(--primary); flex: none; }
+.vg-trust__ico svg { width: 14px; height: 14px; fill: currentColor; }
+.vg-trust__ico svg path[fill="none"], .vg-trust__ico svg rect[fill="none"] { fill: none; }
+@media (max-width: 640px) {
+  .vg-trust { gap: 8px; }
+  .vg-trust li { font-size: 12.5px; padding: 6px 12px 6px 6px; }
+  .vg-trust__ico { width: 22px; height: 22px; }
+}
