@@ -29,6 +29,10 @@ export async function onRequest(context) {
   // One URL per page: /services/x/ and /services/x.html (same for blog) redirect to /services/x.
   const dup = url.pathname.match(/^\/(services|blog)\/([a-z0-9-]+)(?:\/|\.html)$/);
   if (dup) return Response.redirect(`${url.origin}/${dup[1]}/${dup[2]}${url.search}`, 301);
+  // Copy links inside the guide PDFs point to /claude-video-creation-guide-k7x2p9/read-xx.html#p-N:
+  // send them to the locked reader (the #p-N part is kept by the browser). Non-buyers land on sign-in.
+  const pdfLink = url.pathname.match(/^\/claude-video-(?:creation|editing)-guide-[a-z0-9]+\/read-(en|bn|hi)(?:\.html)?$/);
+  if (pdfLink) return Response.redirect(`${url.origin}/guide/read?lang=${pdfLink[1]}`, 302);
   // The Video Guide moved from /claude-video-editing to /claude-video-creation.
   if (/^\/claude-video-editing(?:\/|\.html)?$/.test(url.pathname)) return Response.redirect(`${url.origin}/claude-video-creation${url.search}`, 301);
   if (url.pathname === '/favicon.ico') return Response.redirect(`${url.origin}/assets/images/favicon-32.png`, 301);

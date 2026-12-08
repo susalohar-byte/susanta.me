@@ -948,7 +948,7 @@ function guide() {
         post('/api/guide/login/start',{id:id,lang:lang()}).then(function(d){
           btnS.disabled=false;
           if(!d.ok) return err(login,d.error||t('net'));
-          if(d.direct){location.href=d.read_url;return;}
+          if(d.direct){location.href=d.read_url+'?lang='+lang();return;}
           err(login,''); key=d.key; login.hidden=true; codeF.hidden=false;
           codeF.querySelector('.vg-code__sent').textContent=(d.channel==='email'?lt('sentE'):lt('sentW'))+d.sentTo;
           codeF.querySelector('input').value=''; codeF.querySelector('input').focus();
@@ -957,7 +957,7 @@ function guide() {
       codeF.addEventListener('submit',function(e){
         e.preventDefault(); err(codeF,'');
         post('/api/guide/login/verify',{key:key,code:codeF.querySelector('input').value}).then(function(d){
-          if(d.ok) location.href=d.read_url; else err(codeF,d.error||t('net'));
+          if(d.ok) location.href=d.read_url+'?lang='+lang(); else err(codeF,d.error||t('net'));
         }).catch(function(){err(codeF,t('net'))});
       });
       codeF.querySelector('input').addEventListener('input',function(e){if(e.target.value.replace(/\D/g,'').length===6) codeF.requestSubmit();});

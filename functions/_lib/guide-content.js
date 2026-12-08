@@ -14,7 +14,7 @@ export const SLOTS = {
 // PDF links -> /guide/pdf/xx, fonts -> /assets/guide/fonts, and keeps it out of search engines.
 export function prepareReaderHtml(html) {
   let out = String(html)
-    .replace(/https?:\/\/[a-z0-9.-]+\/claude-video-editing-guide-[a-z0-9]+\/read-(en|bn|hi)\.html/g, '/guide/read?lang=$1')
+    .replace(/https?:\/\/[a-z0-9.-]+\/claude-video-(?:editing|creation)-guide-[a-z0-9]+\/read-(en|bn|hi)\.html/g, '/guide/read?lang=$1')
     .replace(/(["'])read-(en|bn|hi)\.html/g, '$1/guide/read?lang=$2')
     .replace(/(["'])(?:\.\/)?pdf\/[^"']*?-(EN|BN|HI)\.pdf/gi, (m, q, L) => `${q}/guide/pdf/${L.toLowerCase()}`)
     .replace(/url\((["']?)(?:\.\/)?fonts\//g, 'url($1/assets/guide/fonts/');
